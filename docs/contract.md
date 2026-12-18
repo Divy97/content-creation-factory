@@ -194,6 +194,16 @@ Language stages come after every fix stage, and a language cut reads the current
 - `critique` runs two isolated tasks, `eyes` (pictures, no sound) and `ears` (words and sound plan, no pictures). They write `critique/eyes.json` and `critique/ears.json`. The stage merges them into `critique.json` (each note gains `by`) and `critique.md`. Each critic needs at least 3 notes.
 - `revise` is owned by F6 (`scripts/stages/revise.mjs`). It writes `cuts/final/shots.json` and fails when a shot named in a note is unchanged.
 
+## Fix
+
+`factory.mjs fix <run> <m:ss or seconds> "<instruction>"` is `scripts/run/fix.mjs`. It needs a finished video (`out/final.mp4` and the current cut's `build.json`) and no fix still open (a fix is open until `render:fix-N` is done).
+
+- The time is `m:ss`, `h:mm:ss`, or seconds. The shot on screen then is the shot to fix. A shot owns `[start, end)` from the current cut's `build.json`, so a time exactly on a cut belongs to the shot that starts there, and the reply says so. A time at or past the video length prints `{ "error", "seconds" }`, exits 1, and changes nothing.
+- On success it copies `out/final.mp4` to `out/final.<n>.mp4`, writes `cuts/fix-<n>/fix.json` (`{ n, at, shot, from, to, instruction }`), pushes `{ n, at, shot, instruction }` onto `state.fixes`, and prints `{ fix, shot, span, why, keeps, message }`. It makes no picture. The plan's "marks assets and build stale" needs no code: the new cut's stages have new inputs, so they run, and only the files of changed prompts are new.
+- `fix:<n>` (`scripts/stages/fix.mjs`, brief `templates/briefs/fix.md`) is an agent stage with one task, `fix`, that writes `cuts/fix-<n>/shots.json`. Before the gate, code puts every shot except the asked one back as it was in the previous cut, so no other shot can change. The gate runs the direction rules (`scripts/scene/check.mjs`), so a number still needs a fact id, and it refuses a shot whose `lines` moved or that is unchanged.
+- `assets:fix-N`, `build:fix-N`, and `render:fix-N` are the ordinary stages. Assets are named by prompt hash, so a fix that changes only motion makes no image, and a changed prompt makes only that shot's images (a changed `stopmotion` pose goes through the drift gate there).
+- The shipped video is one encode, so the pictures outside the fixed shot are identical before encoding but the file is not byte for byte the same. Frames before the fixed shot are exact. Frames after it can differ by encoder noise (SSIM 0.98 or better), and a `whip` transition into the next shot shows about 0.3 s of the fixed shot's last frame.
+
 ## Test mode
 
 `FACTORY_FAKE=1` selects the `fake` image provider, a synthetic voice with exact timing, and a canned judge. The whole pipeline then runs offline and free. `test/` holds the suite. Run it with `node --test`.
