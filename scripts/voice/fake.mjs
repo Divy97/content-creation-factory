@@ -1,8 +1,8 @@
 // The voice for FACTORY_FAKE=1: a tone per word, with the exact time of every word known, so the pipeline runs
 // offline and the timing code can be checked against the truth.
 import { createHash } from 'node:crypto';
-import { hashOf, readClip, writeClip } from './cache.mjs';
-import { RATE } from './mix.mjs';
+import { hashOf } from './cache.mjs';
+import { RATE, decode, speechRuns } from './mix.mjs';
 import { tokensOf } from './timing.mjs';
 
 const GAP = 0.04;
@@ -33,11 +33,21 @@ export function fakeLine(text) {
   return { samples, words };
 }
 
-/** The same contract as gemini.synthLine, with the same cache. The words are cheap to make again, so only the audio is cached. */
-export async function fakeSynthLine({ text, delivery, cacheDir, fresh = false }) {
-  const key = hashOf('fake', text, delivery ?? '');
-  const made = fakeLine(text);
-  const hit = fresh ? null : readClip(cacheDir, key);
-  if (!hit) writeClip(cacheDir, key, made.samples);
-  return { samples: hit ?? made.samples, words: made.words, cached: Boolean(hit) };
+/** Same contract as gemini.speak: all the lines in one take, a pause between lines. */
+export async function speak(lines) {
+  const parts = lines.map((l) => fakeLine(l.text).samples);
+  const gap = Math.round(0.5 * RATE);
+  const out = new Int16Array(parts.reduce((n, p) => n + p.length + gap, 0));
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length + gap; }
+  return out;
+}
+
+export const keyOf = (line) => hashOf('fake', line.text, line.delivery ?? '');
+
+/** The fake voice makes one burst per word, so the words are the bursts, in order. `words` are the script words. */
+export function transcribe(file, words) {
+  const runs = speechRuns(decode(file), { bridge: 0.02, min: 0.02 });
+  if (runs.length !== words.length) throw new Error(`the fake voice has ${runs.length} bursts for ${words.length} words`);
+  return runs.map(([start, end], i) => ({ text: words[i], start, end }));
 }

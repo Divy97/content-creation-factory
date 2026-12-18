@@ -58,6 +58,16 @@ test('lines keep their order, never overlap, and carry the script words', async 
   });
 });
 
+test('the first make speaks all lines in one request and cuts the take into lines', async () => {
+  const dir = newRun();
+  const logs = [];
+  await go(dir, logs);
+  assert.equal(logs.filter((l) => /speaking/.test(l)).length, 1);
+  assert.ok(logs.includes('  0 of 10 lines were cached'));
+  assert.equal(readdirSync(join(dir, 'cuts/en-voice/lines')).length, 10);
+  assert.equal(existsSync(join(dir, 'cuts/en-voice/take.tmp.wav')), false);
+});
+
 test('a second run with nothing changed skips the stage and makes no voice', async () => {
   const dir = newRun();
   await go(dir);
@@ -75,9 +85,9 @@ test('editing one line makes only that line again', async () => {
   const logs = [];
   const r = await go(dir, logs);
   assert.equal(r.status, 'done');
-  const made = logs.filter((l) => /: made$/.test(l));
-  assert.deepEqual(made, ['  l4: made']);
-  assert.equal(logs.filter((l) => /: cached$/.test(l)).length, 9);
+  assert.deepEqual(logs.filter((l) => /speaking/.test(l)), ['  speaking l4']);
+  assert.ok(logs.includes('  9 of 10 lines were cached'));
+  assert.equal(json(dir, 'cuts/en-voice/voice.json').made, 1);
   assert.ok(readdirSync(join(dir, '.stale')).length > 0, 'the old voice went to .stale');
 });
 

@@ -142,13 +142,39 @@ function settle(slots, lo, hi) {
   return out.map(round);
 }
 
+const FRAME = 0.01;
+const SNAP_WINDOW = 0.12;
+const SNAP_GAIN_DB = 3;
+
+/**
+ * A recogniser puts a word edge a little off the audio. Where two words touch, moves the shared edge to the quietest
+ * frame within SNAP_WINDOW, because words in running speech meet at a dip in loudness. `env` is dBFS per 10 ms frame.
+ */
+export function snapToDips(words, env) {
+  const out = words.map((w) => ({ ...w }));
+  for (let k = 0; k + 1 < out.length; k++) {
+    const a = out[k], b = out[k + 1];
+    if (Math.abs(a.e - b.s) > 0.02) continue;
+    const at = Math.round(b.s / FRAME);
+    const lo = Math.max(Math.ceil((a.s + 0.05) / FRAME), at - Math.round(SNAP_WINDOW / FRAME));
+    const hi = Math.min(Math.floor((b.e - 0.05) / FRAME), at + Math.round(SNAP_WINDOW / FRAME));
+    let best = at;
+    for (let f = lo; f <= hi; f++) if (env[f] < env[best] - 1e-9 || (env[f] === env[best] && Math.abs(f - at) < Math.abs(best - at))) best = f;
+    if (best === at || env[at] - env[best] < SNAP_GAIN_DB) continue;
+    a.e = b.s = round1(best * FRAME);
+  }
+  return out;
+}
+const round1 = (n) => Math.round(n * 1000) / 1000;
+
 /**
  * Aligns recognised words to the script.
  * @param {{ lines: { text: string, start?: number, end?: number }[], heard: { text: string, start: number, end: number }[], runs?: number[][] }} input
  *   `runs` are the speech stretches of the audio, from speechRuns. Without them the recogniser times are used as they are.
+ *   `env` is the loudness of the audio from envelope(). With it, word edges are snapped to dips in loudness.
  * @returns {{ words: { w: string, s: number, e: number }[], match: number }[]}
  */
-export function alignScript({ lines, heard, runs }) {
+export function alignScript({ lines, heard, runs, env }) {
   const tokens = lines.map((l) => tokensOf(l.text));
   const flat = tokens.flat();
   const lineOf = tokens.flatMap((t, i) => t.map(() => i));
@@ -176,7 +202,15 @@ export function alignScript({ lines, heard, runs }) {
     const anchored = slots.filter((x) => x.s != null);
     const lo = lines[li].start ?? anchored[0]?.s ?? 0;
     const hi = lines[li].end ?? anchored.at(-1)?.e ?? lo;
-    return { words: settle(slots, lo, hi), match: toks.length ? matched / toks.length : 1, lineOf: li };
+    let words = settle(slots, lo, hi);
+    if (words.length && lines[li].start != null && matched) {
+      // A line starts when its speech starts, and ends when its speech ends. The recogniser is least exact at those two edges.
+      words[0].s = lo;
+      words.at(-1).e = hi;
+      words = words.map((w) => ({ ...w, e: Math.max(w.e, w.s) }));
+    }
+    if (env && matched) words = snapToDips(words, env);
+    return { words, match: toks.length ? matched / toks.length : 1, lineOf: li };
   });
 }
 

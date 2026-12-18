@@ -4,8 +4,8 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractNumbers, monthsIn } from './numbers.mjs';
 
-/** Natural spoken pace of the TTS voices, measured on Gemini: words per second, and the gaps the mix adds. */
-export const PACE = { en: { wps: 2.7 }, hi: { wps: 2.9 }, gu: { wps: 2.7 }, leadSeconds: 0.3, gapSeconds: 0.4, tailSeconds: 0.8 };
+/** Spoken pace of the TTS voices in words per second, measured on two real takes of Gemini 3.8 flash lite (3.0 and 3.2), and the gaps the mix adds. */
+export const PACE = { en: { wps: 3.0 }, hi: { wps: 2.9 }, gu: { wps: 2.7 }, leadSeconds: 0.3, gapSeconds: 0.4, tailSeconds: 0.8 };
 const LINES = { min: 8, max: 16 };
 const MAX_WORDS_PER_LINE = 22;
 const MAX_WORDS_PER_SENTENCE = 16;

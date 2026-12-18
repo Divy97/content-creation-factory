@@ -1,11 +1,12 @@
 // Gemini text to speech, one request per script line, cached on disk by everything that changes the sound.
 // Ported from the Gemini path of instagram-post-creator/studio/scripts/voice.mjs. The key comes only from loadKeys().
 import { fileURLToPath } from 'node:url';
-import { hashOf, readClip, writeClip } from './cache.mjs';
+import { hashOf } from './cache.mjs';
 import { decode } from './mix.mjs';
 
 export const SETTINGS = {
-  model: 'gemini-3.8-flash-tts',
+  // The free tier allows 10 requests a day for each model, so a quota stop moves on to the next model.
+  models: ['gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'],
   voice: 'Sadachbia',
   style: 'Brisk, bright, curious explainer, lively and punchy without sounding breathless. Say the transcript exactly as written.',
 };
@@ -31,7 +32,7 @@ async function geminiKey() {
 
 /** The cache name of one line. It changes when anything that changes the sound changes. */
 export function cacheKey(text, delivery, settings = SETTINGS) {
-  return hashOf(settings.model, settings.voice, settings.style, text, delivery ?? '');
+  return hashOf(settings.models[0], settings.voice, settings.style, text, delivery ?? '');
 }
 
 /** Gemini sends a WAV or raw 24 kHz 16-bit PCM. Returns Int16 samples at RATE. */
@@ -41,11 +42,17 @@ export function pcmFrom(buf) {
   return new Int16Array(copy.buffer, copy.byteOffset, copy.length / 2);
 }
 
-async function request(text, delivery, settings, key, log) {
-  const style = [settings.style, delivery].filter(Boolean).join(' ');
+/** The style note for one request. A take of several lines carries each line's delivery note. */
+function styleFor(lines, settings) {
+  if (lines.length === 1) return [settings.style, lines[0].delivery].filter(Boolean).join(' ');
+  const notes = lines.map((l, i) => `${i + 1}. ${l.delivery}`).join(' ');
+  return `${settings.style} Read the ${lines.length} lines in order, each on its own, with a short pause between them. Delivery by line: ${notes}`;
+}
+
+async function request(model, lines, settings, key, log) {
   const body = {
-    model: settings.model,
-    input: [{ type: 'user_input', content: [{ type: 'text', text, annotations: [{ type: 'speech_metadata', style }] }] }],
+    model,
+    input: [{ type: 'user_input', content: [{ type: 'text', text: lines.map((l) => l.text).join('\n'), annotations: [{ type: 'speech_metadata', style: styleFor(lines, settings) }] }] }],
     response_format: { type: 'audio' },
     generation_config: { speech_config: [{ voice: settings.voice }] },
   };
@@ -55,7 +62,7 @@ async function request(text, delivery, settings, key, log) {
     if (res.ok) {
       const parts = JSON.parse(raw).steps?.flatMap((s) => (s.type === 'model_output' ? s.content ?? [] : [])) ?? [];
       const audio = parts.find((p) => p.type === 'audio' && p.data);
-      if (!audio) throw new Error('Gemini returned no audio for a line');
+      if (!audio) throw new Error('Gemini returned no audio');
       return Buffer.from(audio.data, 'base64');
     }
     if ([400, 401, 403, 404].includes(res.status)) {
@@ -63,7 +70,7 @@ async function request(text, delivery, settings, key, log) {
     }
     const last = attempt >= MAX_ATTEMPTS;
     if (res.status === 429) {
-      if (/requests per day/i.test(raw) || last) throw new VoiceError('quota', `Gemini voice quota or rate limit: ${clean(raw)}. Lines already made are saved, run again later`);
+      if (/per day/i.test(raw) || last) throw new VoiceError('quota', `Gemini voice quota or rate limit on ${model}: ${clean(raw)}`);
       const said = Number(raw.match(/retry in (\d+(?:\.\d+)?)s/i)?.[1]) || Number(res.headers.get('retry-after')) || 20;
       const wait = Math.min(MAX_WAIT_SECONDS, Math.ceil(said) + 1);
       log(`  gemini rate limit, waiting ${wait}s`);
@@ -76,17 +83,26 @@ async function request(text, delivery, settings, key, log) {
 }
 
 /**
- * One line of speech as Int16 samples at RATE.
- * @param {{ text: string, delivery?: string, cacheDir: string, fresh?: boolean, log?: (s: string) => void }} o
- *   `fresh` ignores the cache and makes a new take, for a line the ASR check rejected.
- * @returns {Promise<{ samples: Int16Array, cached: boolean }>}
+ * Speaks lines in one request and returns the audio as Int16 samples at RATE. One request keeps a video inside the
+ * free quota and keeps the voice even from line to line. The caller cuts the take into lines.
+ * @param {{ text: string, delivery?: string }[]} lines
  */
-export async function synthLine({ text, delivery, cacheDir, fresh = false, log = () => {} }) {
-  const hit = fresh ? null : readClip(cacheDir, cacheKey(text, delivery));
-  if (hit) return { samples: hit, cached: true };
+export async function speak(lines, { log = () => {} } = {}) {
   const key = await geminiKey();
-  const samples = pcmFrom(await request(text, delivery, SETTINGS, key, log));
-  if (!samples.length) throw new Error('Gemini returned empty audio for a line');
-  writeClip(cacheDir, cacheKey(text, delivery), samples);
-  return { samples, cached: false };
+  let quota;
+  for (const model of SETTINGS.models) {
+    try {
+      const samples = pcmFrom(await request(model, lines, SETTINGS, key, log));
+      if (!samples.length) throw new Error('Gemini returned empty audio');
+      if (quota) log(`  used ${model}, because ${quota}`);
+      return samples;
+    } catch (e) {
+      if (e.code !== 'quota') throw e;
+      quota = `${SETTINGS.models[SETTINGS.models.indexOf(model)]} is out of quota`;
+      if (model === SETTINGS.models.at(-1)) throw new VoiceError('quota', `${e.message}. Lines already made are saved. Run again later`);
+    }
+  }
 }
+
+/** The cache name of one line, from everything that changes how it sounds. */
+export const keyOf = (line) => cacheKey(line.text, line.delivery);
