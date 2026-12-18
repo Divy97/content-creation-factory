@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // The only entry point. Skills call this and never call a stage directly. See docs/contract.md.
-import { existsSync, readdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { next, report } from './run/runner.mjs';
+import { statusText } from './run/status.mjs';
 import { Busy, createRun, withRun } from './run/store.mjs';
 
 const BOOLEAN_FLAGS = new Set(['retry', 'json']);
@@ -40,11 +41,6 @@ async function viaModule(name, dir, args) {
   if (!existsSync(file)) return { error: `${name} is not built yet` };
   const mod = await import(file);
   return withRun(dir, (run) => mod.default(run, args));
-}
-
-function statusText(rows) {
-  const width = Math.max(...rows.map((r) => r.id.length));
-  return rows.map((r) => `${r.state.padEnd(8)} ${r.id.padEnd(width)}  ${r.note}`.trimEnd()).join('\n');
 }
 
 async function main(argv) {
