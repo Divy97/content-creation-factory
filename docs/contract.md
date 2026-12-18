@@ -92,6 +92,8 @@ Rules the runner enforces:
 | for each fix N: `fix:N`, `assets:fix-N`, `build:fix-N`, `render:fix-N` | agent, then script | `cuts/fix-N/`, `out/final.mp4` |
 | for each language L: `translate:L`, `voice:L`, `build:L`, `render:L` | agent, then script | `cuts/L/`, `out/final.L.mp4` |
 
+`research` is one agent stage with two rounds of tasks. Three web threads (`claims`, `scale`, `views`) write `research/notes-<thread>-<hash of brief.json>.md`, then one `ledger` task merges the notes into `RESEARCH.md` and `ledger.json`. The hash in the file name makes a changed brief research again, while a failed gate reissues only the merge. The gate needs 8 or more facts, `mustSay` facts of high confidence, two or more sites, every `brief.sourceUrls` entry cited, and then fetches each source URL. A page that loads without the quote or its numbers fails, a blocked page only warns, and the result is saved as `sources-check.json`. With `FACTORY_FAKE=1` the fetch is skipped. The runner also creates the folders of a task's outputs when it issues the task.
+
 A cut is one version of the video. `cut` is `{ id, lang, shots, script, voice, dir }`, where `shots`, `script`, and `voice` are run-relative paths. Draft, final, each fix, and each language are cuts, so the fix and language paths reuse the same three stages. `scripts/run/cuts.mjs` exports `cutsFor(run)`, `cut(run, id)`, `currentCut(run)` (the last fix, else final), and `previousCut(run, id)` (the cut a fix starts from).
 
 | Cut | `dir` | `shots` | `script` | `voice` |
