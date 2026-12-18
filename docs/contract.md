@@ -1,0 +1,180 @@
+# Factory contract
+
+This page is the reference for every module boundary in the plugin. Each PR builds against it. If code and this page disagree, fix one of them in the same PR.
+
+Plain Node 20+ ESM (`.mjs`), no npm dependencies, no build step. A plugin install never runs `npm install`. Types are JSDoc.
+
+## Who runs what
+
+`scripts/factory.mjs` is the only entry point. Skills call it and never call a stage directly.
+
+| Command | Effect |
+| --- | --- |
+| `factory.mjs new "<topic, URL, or summary>" [--lang en] [--runs <dir>]` | Creates `runs/<YYYY-MM-DD>-<slug>/` and prints `{ "run": "<abs path>" }`. `--runs` defaults to `./runs`. |
+| `factory.mjs next <run> [--budget 540] [--retry]` | Advances the run until it needs someone, then prints one JSON object (below). |
+| `factory.mjs status <run> [--json]` | Prints one line per stage. |
+| `factory.mjs pick <run> <concept id>` | Records the choice. |
+| `factory.mjs fix <run> <m:ss or seconds> "<instruction>"` | Queues a fix of one shot. |
+| `factory.mjs lang <run> <hi or gu>` | Queues a translated cut. |
+
+`next` prints exactly one JSON object on stdout. Progress goes to stderr.
+
+| `status` | Meaning | Other fields |
+| --- | --- | --- |
+| `tasks` | The host agent must do LLM work. | `stage`, `tasks[]`, `parallel` |
+| `again` | The time budget ran out between units. Call `next` again. | `stage`, `progress` |
+| `checkpoint` | The user must decide. | `stage`, `message`, `show[]` (absolute paths) |
+| `failed` | A gate or a stage failed for good. Exit code 1. | `stage`, `errors[]`, `help` |
+| `done` | Nothing is left to do. | `outputs[]` |
+
+A task is `{ id, prompt, out, tier, web }`. `prompt` is the absolute path of a self-contained markdown brief. `out` lists the absolute paths the agent must write. `tier` is `best` or `strong`. The host gives each task to a fresh subagent with the words "Read <prompt> and follow it", so isolated seats never see each other. Then the host calls `next` again, and `next` gates the outputs.
+
+## Stage
+
+Each file `scripts/stages/<name>.mjs` default-exports a factory `(cut) => Stage`. Stages that do not belong to a cut ignore the argument.
+
+```js
+/** @typedef {{
+ *   id: string,
+ *   kind: 'script' | 'agent' | 'checkpoint',
+ *   version: number,                                  // bump to invalidate old results
+ *   inputs: (run: Run) => string[],                   // run-relative files whose content feeds the stage
+ *   outputs: (run: Run) => string[],                  // run-relative files that must exist when done
+ *   run?: (run: Run, ctl: { deadline: number, log: (s: string) => void }) => Promise<void | { more: string }>,
+ *   tasks?: (run: Run) => { id: string, brief: string, out: string[], tier?: 'best' | 'strong', web?: boolean }[],
+ *   gate?: (run: Run) => string[] | Promise<string[]>,       // [] is a pass, each string is a reason
+ *   ask?: (run: Run) => null | { message: string, show: string[] }   // null is answered
+ * }} Stage */
+/** @typedef {{
+ *   dir: string, state: object,
+ *   path: (rel: string) => string,
+ *   read: (rel: string) => string, json: (rel: string) => any, exists: (rel: string) => boolean,
+ *   write: (rel: string, data: string | Buffer | object) => void    // atomic, temporary file then rename
+ * }} Run */
+```
+
+Rules the runner enforces:
+
+- A stage is done when its recorded input hash matches its current inputs plus `version`, and its outputs exist. Done stages print `skip`.
+- A user may edit any output by hand. Only later stages rerun.
+- When inputs change, the runner moves the stage's old outputs to `.stale/` before it runs the stage.
+- An agent stage returns only the tasks whose outputs are missing, so a killed run keeps finished tasks.
+- When a gate fails on an agent stage, the runner appends the reasons to the brief and reissues the tasks, three attempts in all. `--retry` resets the count.
+- `run.json` is written atomically. A lock file holds the pid, and a lock whose pid is dead is stale.
+
+## Stage order
+
+`scripts/run/stages.mjs` exports `stagesFor(run)`. It loads stage modules lazily. A module that does not exist yet ends the run with `failed` and `help: "stage <id> is not built yet"`.
+
+| Id | Kind | Main outputs |
+| --- | --- | --- |
+| `brief` | agent | `brief.json` |
+| `research` | agent | `RESEARCH.md`, `ledger.json` |
+| `cliches` | agent, 2 tasks | `cliches/a.md`, `cliches/b.md` |
+| `concepts` | agent, 4 tasks | `concepts/g1.json` to `g4.json` |
+| `pool` | script | `pool.json`, `pool.md`, `pool-key.json` |
+| `judge` | script | `judge.json`, `judge.md` |
+| `look` | agent | `look.json` |
+| `peaks` | script | `frames/peak-<concept id>.png` (3), `frames/peaks.jpg` |
+| `pick` | checkpoint | `pick.json` |
+| `style` | script | `frames/hook.png`, `frames/end.png`, `style.json`, `frames/sheet.jpg` |
+| `script` | agent | `script.json` |
+| `voice` | script | `cuts/<lang>-voice/` |
+| `direction` | agent | `cuts/draft/shots.json` |
+| `assets:draft`, `build:draft`, `render:draft` | script | `cuts/draft/` |
+| `critique` | agent | `critique.json` |
+| `revise` | agent | `cuts/final/shots.json` |
+| `assets:final`, `build:final`, `render:final` | script | `cuts/final/`, `out/final.mp4` |
+| for each fix N: `fix:N`, `assets:fix-N`, `build:fix-N`, `render:fix-N` | agent, then script | `cuts/fix-N/`, `out/final.mp4` |
+| for each language L: `translate:L`, `voice:L`, `build:L`, `render:L` | agent, then script | `cuts/L/`, `out/final.L.mp4` |
+
+A cut is one version of the video. `cut` is `{ id, lang, shots, script, voice, dir }`, where `shots`, `script`, and `voice` are run-relative paths. Draft, final, each fix, and each language are cuts, so the fix and language paths reuse the same three stages. `scripts/run/cuts.mjs` exports `cutsFor(run)`, `cut(run, id)`, and `currentCut(run)` (the last fix, else final).
+
+## Data shapes
+
+`scripts/run/validate.mjs` exports one function per shape. Each returns a list of reasons and is called at the gate only.
+
+```jsonc
+// brief.json
+{ "topic": "", "proposition": "one sentence", "audience": "", "lang": "en", "seconds": 45,
+  "angle": "", "sourceUrls": [], "mustSay": ["F1", "F4"] }   // mustSay is filled by research, 3 to 5 ids
+
+// ledger.json
+{ "facts": [{ "id": "F1", "claim": "", "numbers": ["543", "824"], "confidence": "high|medium",
+              "sources": [{ "url": "", "quote": "" }] }],
+  "views": [{ "who": "", "position": "", "url": "" }], "mustSay": ["F1"] }
+
+// concepts/gN.json is an array of 5, and pool.json is the same cards with ids C01 to C20
+{ "title": "", "probability": 0.05, "logline": "", "proposition": "", "world": "", "device": "",
+  "hook": "", "peak": "", "end": "", "factIds": ["F1"], "whyNotCliche": "" }
+
+// judge.json
+{ "judge": { "vendor": "openai|anthropic|google", "model": "", "crossVendor": true },
+  "ranking": [{ "id": "C07", "why": "" }],                    // at least 3
+  "kills": [{ "id": "C02", "gate": "cliche|true|world|makeable|clear", "why": "" }],
+  "verdict": "exceptional|competent", "missing": "" }
+
+// look.json, one entry per top-three concept
+{ "looks": [{ "conceptId": "C07", "name": "cut paper", "style": "the full style prompt", "palette": ["#0d1028"],
+              "font": "Courier Prime", "peak": "image prompt", "hook": "", "end": "" }] }
+
+// pick.json   { "conceptId": "C07" }
+// style.json  one look entry plus { "ref": "frames/peak-C07.png" }
+
+// script.json
+{ "title": "", "lines": [{ "id": "l1", "text": "", "factIds": ["F1"], "delivery": "" }], "caption": "post caption" }
+
+// <voice dir>/timing.json, with vo.wav beside it
+{ "seconds": 44.2, "lines": [{ "id": "l1", "start": 0.3, "end": 3.1, "words": [{ "w": "This", "s": 0.3, "e": 0.45 }] }] }
+
+// critique.json
+{ "notes": [{ "shot": "s03", "problem": "", "change": "" }] }
+```
+
+## Shots
+
+`shots.json` is the declarative description of the video. The direction agent writes it, code renders it, and a fix edits one entry. Nobody writes scene HTML by hand.
+
+```jsonc
+{ "shots": [{
+  "id": "s01", "lines": ["l1"], "technique": "layers|stopmotion|data",
+  "direction": { "movement": "", "light": "", "camera": "", "sound": "" },
+  "scene": "prompt for the full keyframe, without text",
+  "key": "green|magenta",
+  "layers":  [{ "id": "hand", "isolate": "the left hand holding the thin rotli", "depth": 0.6,
+                "enter": { "type": "rise|drop|left|right|pop|fade|none", "at": T, "dur": 0.9 },
+                "moves": [{ "at": T, "dur": 0.5, "x": 0, "y": -40, "scale": 1, "rotate": 2, "opacity": 1, "ease": "" }],
+                "idle": "none|sway|float|tremble" }],
+  "poses":   [{ "id": "p1", "prompt": "what changes in this pose", "at": T }],
+  "camera":  [{ "at": T, "zoom": 1.15, "fx": 264, "fy": 918, "dur": 4, "ease": "" }],
+  "lights":  [{ "type": "dark|glow|flicker|spot", "at": T, "dur": 0.4, "x": 0, "y": 0, "r": 300, "color": "#ffdc8c", "to": 1 }],
+  "particles": [{ "type": "dust|puff|sparks", "at": T, "dur": 2, "x": 0, "y": 0, "count": 40 }],
+  "labels":  [{ "id": "n1", "style": "tag|title|number|note", "text": "22 lakh", "sub": "people per MP",
+                "x": 70, "y": 1000, "w": 430, "at": T, "dur": 3, "countFrom": 0, "factIds": ["F13"] }],
+  "sfx":     [{ "name": "click", "at": T, "gain": 1 }],
+  "shake":   [{ "at": T, "strength": 1 }],
+  "transition": "cut|fade|whip"
+}] }
+```
+
+- The canvas is 1080 by 1920. Captions own y 1380 to 1500. No label may overlap that band.
+- `T` is an anchor: `{ "line": "l1", "word": 4, "offset": 0.1 }`, or `{ "line": "l1", "frac": 0.6 }`. `word` is a zero-based index. The build resolves anchors against `timing.json`, so a translated cut retimes itself. For a translated cut, a word index becomes the same fraction of the line.
+- A shot runs from the start of its first line to the start of the next shot's first line. Every script line belongs to exactly one shot, in order.
+- `layers` needs 1 to 4 layers. `stopmotion` needs 5 to 12 poses. `data` needs labels and may have no layers.
+- The renderer clamps the camera, so a move can never show past the plate.
+
+## Assets
+
+`cuts/<cut>/assets.json` maps `<shot id>.keyframe`, `.plate`, `.layer.<id>`, and `.pose.<id>` to files under `assets/`. Files are named by the hash of prompt, references, and kind. An unchanged shot therefore costs nothing in a later cut.
+
+`scripts/images/providers.mjs` exports `pickProvider()` and `generate({ prompt, refs, out, provider })`. Providers are `codex`, `gemini`, and `fake`. `scripts/keys.mjs` exports `loadKeys()` and is the only reader of secrets. A key value never reaches a log, a file in the run, or an error message.
+
+## Test mode
+
+`FACTORY_FAKE=1` selects the `fake` image provider, a synthetic voice with exact timing, and a canned judge. The whole pipeline then runs offline and free. `test/` holds the suite. Run it with `node --test`.
+
+## What differs from the plan
+
+- The three top concepts each get a rendered peak frame before the pick, because the checkpoint asks the user to choose between concepts they can see. The hook and end frames follow the pick.
+- The revision is a second cut, not a loop, so the run stays a straight list.
+- Skills live under `skills/<name>/SKILL.md` in both hosts.

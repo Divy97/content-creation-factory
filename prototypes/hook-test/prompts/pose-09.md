@@ -1,0 +1,2 @@
+The small hole has become a jagged split across the middle of the paper-thin dough, tissue fibres stretching across the gap.
+Same top-down camera, same framing, same floured dark steel counter, same lighting and same layered cut-paper diorama style as the attached reference (paper hands with a thin red thread on one wrist, kraft and tissue paper, crisp hand-cut edges, soft drop shadows). This is ONE frame of a stop-motion sequence: keep the camera and counter identical, only the dough and belan change. 9:16 portrait. NO text.

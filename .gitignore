@@ -1,0 +1,16 @@
+node_modules/
+.env
+.env.*
+!.env.example
+keys.env
+.DS_Store
+.worktrees/
+.audit/
+runs/
+.hyperframes/
+prototypes/**/*.png
+prototypes/**/*.jpg
+prototypes/**/*.mp4
+prototypes/**/*.wav
+prototypes/**/*.log
+prototypes/**/snaps/

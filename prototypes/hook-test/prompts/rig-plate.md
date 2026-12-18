@@ -1,0 +1,1 @@
+The same top-down floured dark steel counter as the attached reference, completely EMPTY: no dough, no belan, no hands. Only the counter surface with scattered flour, in the same cut-paper style, lighting and framing. 9:16 portrait. NO text.

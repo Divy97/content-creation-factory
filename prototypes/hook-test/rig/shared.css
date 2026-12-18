@@ -1,0 +1,10 @@
+body { margin: 0; background: #0d1028; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0d1028; }
+.full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.full img, img.full { width: 1080px; height: 1920px; object-fit: cover; display: block; }
+#world { transform-origin: 50% 47%; }
+.puff { position: absolute; border-radius: 50%; background: #f6e7c4; }
+#caption { position: absolute; left: 80px; right: 80px; top: 150px; font-family: "Courier Prime", monospace; color: #f3e8d2; text-shadow: 0 4px 18px rgba(0,0,0,0.6); }
+#caption .l1 { font-size: 78px; font-weight: 700; }
+#caption .l2 { font-size: 64px; margin-top: 10px; }
+#caption .accent { color: #ff6a4d; }
