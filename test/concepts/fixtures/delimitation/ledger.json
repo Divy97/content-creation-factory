@@ -1,0 +1,537 @@
+{
+ "facts": [
+  {
+   "id": "F1",
+   "claim": "Three bills (Constitution 132nd Amendment, Delimitation (Second), UT Laws (Amendment) Second) were introduced in Lok Sabha on 30 Nov 2026",
+   "numbers": [
+    "132",
+    "30",
+    "2026"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "PRS page still says \"introduced\": out of date on status"
+    },
+    {
+     "url": "https://www.livelaw.in/top-stories/delimitation-lok-sabha-passes-constitution-132nd-amendment-bill-by-363-166-560828",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F2",
+   "claim": "Lok Sabha passed the 132nd Amendment Bill on 1 Dec 2026, 363-166",
+   "numbers": [
+    "132",
+    "1",
+    "2026",
+    "363",
+    "166"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://www.livelaw.in/top-stories/delimitation-lok-sabha-passes-constitution-132nd-amendment-bill-by-363-166-560828",
+     "quote": "LiveLaw ties the division to the amendment; the other two bills passed by voice vote"
+    },
+    {
+     "url": "https://www.businesstoday.in/india/story/delimitation-bill-passed-in-lok-sabha-with-363-votes-in-favour-166-mps-vote-in-against-570585-2026-12-01",
+     "quote": ""
+    },
+    {
+     "url": "https://www.scconline.com/blog/post/2026/12/02/lok-sabha-passes-delimitation-second-bill-2026/",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F3",
+   "claim": "Rajya Sabha passed it on 3 Dec 2026, 177-65",
+   "numbers": [
+    "3",
+    "2026",
+    "177",
+    "65"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://www.livelaw.in/top-stories/constitution-132nd-amendment-bill-on-delimitation-crosses-rajya-sabha-by-177-65-561083",
+     "quote": "no abstentions"
+    },
+    {
+     "url": "https://www.theweek.in/news/india/2026/12/03/rajya-sabha-passes-landmark-delimitation-bills-177-ayes-to-65-noes.amp.html",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F4",
+   "claim": "Not law yet: the amendment needs ratification by at least half the state legislatures (14 of 28), then the President's assent",
+   "numbers": [
+    "14",
+    "28"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://theprint.in/india/mp-assembly-to-discuss-ratification-of-constitution-132nd-amendment-bill-on-dec-7/3119396/",
+     "quote": "as of 7 Dec 2026, no state ratification confirmed"
+    },
+    {
+     "url": "https://theopenpress.in/article/delimitation-bill-states-race-ratify-132nd-amendment-6-december",
+     "quote": ""
+    },
+    {
+     "url": "https://netakaun.com/en/india/delimitation-bill-2026",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F5",
+   "claim": "The first delimitation after commencement must raise every state's and UT's Lok Sabha seats by 50%, and every Assembly's seats by 50%",
+   "numbers": [
+    "50%"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "bill text"
+    },
+    {
+     "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Text_Constitution_(132nd)_Amendment_Bill_2026.pdf",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F6",
+   "claim": "The Lok Sabha ceiling rises from 550 to 850; the State Assembly ceiling from 500 to 650",
+   "numbers": [
+    "550",
+    "850",
+    "500",
+    "650"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "850 is a cap, not the expected size"
+    },
+    {
+     "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Text_Constitution_(132nd)_Amendment_Bill_2026.pdf",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F7",
+   "claim": "PRS estimates the new Lok Sabha at 824 seats, up from 543",
+   "numbers": [
+    "824",
+    "543"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "assumes half-seats round up; 805 if they round down; say \"about 824\" and attribute"
+    }
+   ]
+  },
+  {
+   "id": "F8",
+   "claim": "Each state's share of Lok Sabha seats stays based on the 1971 census until 2051",
+   "numbers": [
+    "1971",
+    "2051"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "bill text: \"until the year 2051\""
+    },
+    {
+     "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Text_Constitution_(132nd)_Amendment_Bill_2026.pdf",
+     "quote": ""
+    },
+    {
+     "url": "https://www.siasat.com/delimitation-states-lok-sabha-seat-share-to-stay-frozen-till-2051-3588724/",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F9",
+   "claim": "The freeze began with the 42nd Amendment in 1976 and was extended by the 84th Amendment in 2001",
+   "numbers": [
+    "42",
+    "1976",
+    "84",
+    "2001"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": ""
+    },
+    {
+     "url": "https://prsindia.org/billtrack/the-constitution-131st-amendment-bill-2026",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F10",
+   "claim": "The freeze was meant to keep states that pursued population control from losing seats",
+   "numbers": [],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "PRS citing the 84th Amendment's Statement of Objects and Reasons"
+    },
+    {
+     "url": "https://prsindia.org/billtrack/the-constitution-131st-amendment-bill-2026",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F11",
+   "claim": "Ambedkar called \"one man, one vote, one vote, one value\" the political principle of the Constitution",
+   "numbers": [],
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "Constituent Assembly Debates, 25 Nov 1949, as quoted by PRS; attribute to Ambedkar"
+    }
+   ]
+  },
+  {
+   "id": "F12",
+   "claim": "Under the Bill, Tamil Nadu gets 32% more seats per person than the national average and Bihar 22% fewer",
+   "numbers": [
+    "32%",
+    "22%"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "PRS; recomputed from NCP 2027 projections by the numbers thread"
+    }
+   ]
+  },
+  {
+   "id": "F13",
+   "claim": "Under the Bill, one Bihar MP would represent about 22 lakh people; one Kerala MP about 12 lakh",
+   "numbers": [
+    "22 lakh",
+    "12 lakh"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F14",
+   "claim": "Under the Bill, one Uttar Pradesh MP would represent about 20 lakh people; one Tamil Nadu MP about 13 lakh",
+   "numbers": [
+    "20 lakh",
+    "13 lakh"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://nhm.gov.in/New_Updates_2018/Report_Population_Projection_2019.pdf",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F15",
+   "claim": "Shares frozen to 1971 until 2051 means seat shares would rest on a census 80 years old",
+   "numbers": [
+    "1971",
+    "2051",
+    "80"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "2051 − 1971 = 80; 360info states it too"
+    },
+    {
+     "url": "https://360info.org/what-193-countries-tell-us-about-indias-delimitation-bill/",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F16",
+   "claim": "Constituencies are redrawn on the latest census published when the Act commences: 2011 if it starts now; the government may wait for 2027",
+   "numbers": [
+    "2011",
+    "2027"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": ""
+    },
+    {
+     "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Text_Constitution_(132nd)_Amendment_Bill_2026.pdf",
+     "quote": ""
+    },
+    {
+     "url": "https://www.livelaw.in/pdf_upload/2026/11/28/delimitation-second-bill-2026-714786.pdf",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F17",
+   "claim": "One-third of seats would be reserved for women after the first delimitation following commencement",
+   "numbers": [],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": ""
+    },
+    {
+     "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Text_Constitution_(132nd)_Amendment_Bill_2026.pdf",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F18",
+   "claim": "The women's quota runs 15 years from 16 Apr 2026 (the 106th Amendment's commencement), so it lapses around April 2041 unless extended",
+   "numbers": [
+    "15",
+    "16",
+    "2026",
+    "106",
+    "2041"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/files/bills_acts/bills_parliament/2026/Text_Constitution_(132nd)_Amendment_Bill_2026.pdf",
+     "quote": "derived end date"
+    },
+    {
+     "url": "https://www.livelaw.in/top-stories/centre-brings-2023-womens-reservation-law-into-force-from-april-16-while-parliament-debates-new-amendments-530608",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F19",
+   "claim": "The April 2026 attempt (131st Amendment) failed in Lok Sabha on 17 Apr 2026: 298 for, 230 against, 352 needed",
+   "numbers": [
+    "2026",
+    "131",
+    "17",
+    "298",
+    "230",
+    "352"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://www.livelaw.in/top-stories/lok-sabha-rejects-constitution-131st-bill-2026-on-delimitation-530736",
+     "quote": "first defeated constitutional amendment of the Modi government"
+    },
+    {
+     "url": "https://m.thewire.in/article/politics/major-setback-modi-govts-constitution-amendment-bill-delimitation-fails-in-lok-sabha",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F20",
+   "claim": "The April bill promised the uniform 50% rise only orally; the December bill writes it into the text and freezes shares to 2051",
+   "numbers": [
+    "50%",
+    "2051"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://m.thewire.in/article/politics/major-setback-modi-govts-constitution-amendment-bill-delimitation-fails-in-lok-sabha",
+     "quote": ""
+    },
+    {
+     "url": "https://www.livelaw.in/top-stories/delimitation-how-constitution-132nd-amendment-bill-differs-from-april-bill-560378",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F21",
+   "claim": "The DMK's 22 Lok Sabha MPs voted for the December bill after opposing the April one; Stalin burned a copy of the April bill on 16 Apr 2026",
+   "numbers": [
+    "22",
+    "16",
+    "2026"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://netakaun.com/en/india/delimitation-bill-2026",
+     "quote": ""
+    },
+    {
+     "url": "https://newsable.asianetnews.com/india/dmk-protests-delimitation-bill-stalin-burns-copy-in-tamil-nadu-articleshow-f5go28k",
+     "quote": ""
+    },
+    {
+     "url": "https://thenewsmill.com/2026/12/dmk-backs-delimitation-bill-following-tamil-nadu-assurances/",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F22",
+   "claim": "Rajya Sabha stays at 245, so the Lok Sabha's share of a joint sitting rises from 68.9% to 77.1%",
+   "numbers": [
+    "245",
+    "68.9%",
+    "77.1%"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "543/788 vs 824/1,069"
+    }
+   ]
+  },
+  {
+   "id": "F23",
+   "claim": "The cap on Union ministers (15% of Lok Sabha) rises from 81 to 123",
+   "numbers": [
+    "15%",
+    "81",
+    "123"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": ""
+    },
+    {
+     "url": "https://www.constitutionofindia.net/articles/article-75-other-provisions-as-to-ministers/",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F24",
+   "claim": "In 2024, Malkajgiri had about 37.8 lakh voters and Lakshadweep about 57,800, one MP each",
+   "numbers": [
+    "2024",
+    "37.8 lakh",
+    "57,800"
+   ],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://www.eci.gov.in/EBooks/atlas-2024/files/basic-html/page53.html",
+     "quote": "ECI Atlas 2024; Aryan Age gives 57,784, ECI 57,953"
+    },
+    {
+     "url": "https://www.aryanage.com/article/51983/delimitation-debate-why-one-south-indian-vote-is-worth-more",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F25",
+   "claim": "Rajasthan's 25 Lok Sabha seats become 37.5 under a 50% rise, while its Assembly becomes 300, which is not a multiple of 38",
+   "numbers": [
+    "25",
+    "37.5",
+    "50%",
+    "300",
+    "38"
+   ],
+   "confidence": "medium",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": "PRS only; attribute"
+    }
+   ]
+  },
+  {
+   "id": "F26",
+   "claim": "The existing Lok Sabha and Assemblies are not affected until they are dissolved",
+   "numbers": [],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://prsindia.org/billtrack/the-delimitation-second-bill-2026",
+     "quote": ""
+    },
+    {
+     "url": "https://www.livelaw.in/pdf_upload/2026/11/28/delimitation-second-bill-2026-714786.pdf",
+     "quote": ""
+    }
+   ]
+  },
+  {
+   "id": "F27",
+   "claim": "The Delimitation Commission's final orders cannot be questioned in any court",
+   "numbers": [],
+   "confidence": "high",
+   "sources": [
+    {
+     "url": "https://www.livelaw.in/pdf_upload/2026/11/28/delimitation-second-bill-2026-714786.pdf",
+     "quote": "bill s.11(2)"
+    },
+    {
+     "url": "https://www.scconline.com/blog/post/2026/12/02/lok-sabha-passes-delimitation-second-bill-2026/",
+     "quote": ""
+    }
+   ]
+  }
+ ],
+ "views": [
+  {
+   "who": "Congress leaders",
+   "position": "Called the passage a pretext to redraw the political map",
+   "url": ""
+  },
+  {
+   "who": "Stalin (DMK)",
+   "position": "DMK has fought, Tamil Nadu has won",
+   "url": ""
+  }
+ ],
+ "mustSay": [
+  "F2",
+  "F4",
+  "F7",
+  "F8",
+  "F13"
+ ]
+}
