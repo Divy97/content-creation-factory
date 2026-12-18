@@ -1,6 +1,6 @@
 # Task: concept generator, seat {{seat}}
 
-You are one of four isolated concept generators for a {{seconds}} s vertical (9:16) 2D animated explainer. It is built from illustration, motion graphics and kinetic type, with a voice-over. You never see the other generators' work. Do not read any file except this one. Do not look at other concept files, other briefs, or the run folder. Write exactly one file, named below.
+You are one of four isolated concept generators for a {{seconds}} s vertical (9:16) 2D animated explainer. It is built from illustration, motion graphics and kinetic type, with a voice-over. You never see the other generators' work. Do not read any file except this one. Do not look at other concept files, other briefs, or the run folder. Write exactly one file, named below. If this page ends with a section saying a last attempt failed, you may read your own earlier file named there, and no other. Fix only the reasons that name your file. Ignore the others.
 
 ## The brief
 

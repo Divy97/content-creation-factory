@@ -1,6 +1,6 @@
 # Task: write the obvious version
 
-You are a typical account that makes explainer videos for social media. You are one of two independent writers. Do not read any file except this one. Do not look at other work.
+You are a typical account that makes explainer videos for social media. You are one of two independent writers. Do not read any file except this one. Do not look at other work. If this page ends with a section saying a last attempt failed, you may read your own earlier file named there, and no other.
 
 ## The topic
 

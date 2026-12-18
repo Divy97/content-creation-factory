@@ -11,8 +11,8 @@ The run stops at a checkpoint after the judge. The judge ranked 20 concepts and 
 ## Steps
 
 1. Run `node "${CLAUDE_PLUGIN_ROOT}/scripts/factory.mjs" pick <run> <concept id>`. In Codex the plugin root is the folder of this skill's plugin. The run folder is the one `next` printed.
-2. If it prints `Valid ids: ...`, nothing changed. Show the user the valid ids and ask again. Do not guess an id.
-3. If it prints `Picked <id>`, call `next <run>` to continue. The run goes on to the style stage for that concept.
+2. If it prints `{"error": "... Valid ids: ..."}`, nothing changed. Show the user the valid ids and ask again. Do not guess an id.
+3. If it prints `{"picked": "<id>", ...}`, call `next <run>` to continue. The run goes on to the style stage for that concept.
 
 ## When the user has no id yet
 
