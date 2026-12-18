@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="{{lang}}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>{{title}}</title>
+    <style>{{fontFaces}}</style>
+    <style>:root { {{vars}} }</style>
+    <link rel="stylesheet" href="scene.css" />
+    <script src="gsap.min.js"></script>
+    <script src="engine.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="{{seconds}}">
+      <div id="stage"></div>
+      <div id="captions"></div>
+      <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="{{seconds}}" data-track-index="1"></audio>
+    </div>
+    <script id="plan" type="application/json">{{plan}}</script>
+    <script>
+      Factory.mount(JSON.parse(document.getElementById("plan").textContent));
+    </script>
+  </body>
+</html>
