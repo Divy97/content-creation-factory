@@ -58,7 +58,16 @@ function unitsOf(tokens) {
       i++;
     }
   }
-  return units;
+  // A number and its percent sign are one thing however it is written: "50%", "50 percent", "fifty per cent".
+  const merged = [];
+  for (let k = 0; k < units.length; k++) {
+    const u = units[k], prev = merged.at(-1);
+    const isNum = prev && /^\d/.test(prev.key);
+    if (isNum && u.key === 'percent') prev.to = u.to;
+    else if (isNum && u.key === 'per' && units[k + 1]?.key === 'cent') { prev.to = units[k + 1].to; k++; }
+    else merged.push({ ...u });
+  }
+  return merged.filter((u) => u.key !== '');
 }
 
 /** Best in-order pairing of script units with recognised units. Handles a word split in two, or two words run into one. */
