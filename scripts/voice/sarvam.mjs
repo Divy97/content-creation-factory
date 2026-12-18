@@ -13,7 +13,7 @@ import { RATE, decode } from './mix.mjs';
 export const SETTINGS = {
   model: 'bulbul:v3',
   // Sarvam's own picks for these languages (docs: recommended speakers by language).
-  speakers: { 'hi-IN': 'shubh', 'gu-IN': 'ratan' },
+  speakers: { 'hi-IN': 'shubh', 'gu-IN': 'ratan', 'en-IN': 'shubh' },
   // The one per-request lever Sarvam has. A line's delivery note moves it a little (see paceFor).
   pace: 1.15,
   // Silence between lines of one take, long enough for splitTake to find the cut.
@@ -30,6 +30,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** `hi-IN` or `gu-IN` from the script the text is written in, or null when it holds neither. */
 export function languageOf(text) {
   let best = null, most = 0;
+  // FACTORY_VOICE=sarvam speaks English in Indian English when the free Gemini voice quota is used up.
+  if (process.env.FACTORY_VOICE === 'sarvam' && !/[\u0900-\u097F\u0A80-\u0AFF]/.test(text)) return 'en-IN';
   for (const [code, re] of SCRIPTS) {
     const n = (text.match(re) ?? []).length;
     if (n > most) { best = code; most = n; }
