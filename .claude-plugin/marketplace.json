@@ -1,0 +1,12 @@
+{
+  "name": "factory-marketplace",
+  "owner": { "name": "Divy" },
+  "description": "Marketplace for the factory plugin. Add it, then install factory@factory-marketplace.",
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./",
+      "description": "Topic, URL, or summary to a finished, judged-concept 2D vertical explainer video."
+    }
+  ]
+}
