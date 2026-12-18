@@ -163,8 +163,10 @@ Language stages come after every fix stage, and a language cut reads the current
   "camera":  [{ "at": T, "zoom": 1.15, "fx": 264, "fy": 918, "dur": 4, "ease": "" }],
   "lights":  [{ "type": "dark|glow|flicker|spot", "at": T, "dur": 0.4, "x": 0, "y": 0, "r": 300, "color": "#ffdc8c", "to": 1 }],
   "particles": [{ "type": "dust|puff|sparks", "at": T, "dur": 2, "x": 0, "y": 0, "count": 40 }],
-  "labels":  [{ "id": "n1", "style": "tag|title|number|note", "text": "22 lakh", "sub": "people per MP",
+  "labels":  [{ "id": "n1", "style": "tag|title|number|note", "kicker": "BIHAR", "text": "22 lakh", "sub": "people per MP",
                 "x": 70, "y": 1000, "w": 430, "at": T, "dur": 3, "countFrom": 0, "factIds": ["F13"] }],
+  "marks":   [{ "id": "m1", "type": "bars|units|line", "x": 130, "y": 330, "w": 820, "h": 800, "at": T, "dur": 3,
+                "per": 1, "unit": "1 lakh people", "items": [{ "name": "Kerala", "value": 12, "text": "12 lakh", "hero": false, "factIds": ["F2"] }] }],
   "sfx":     [{ "name": "click", "at": T, "gain": 1 }],
   "shake":   [{ "at": T, "strength": 1 }],
   "transition": "cut|fade|whip"
@@ -176,12 +178,21 @@ Language stages come after every fix stage, and a language cut reads the current
 - A shot runs from the start of its first line to the start of the next shot's first line. Every script line belongs to exactly one shot, in order.
 - `layers` needs 1 to 4 layers. `stopmotion` needs 5 to 12 poses. `data` needs labels and may have no layers.
 - The renderer clamps the camera, so a move can never show past the plate.
+- `marks` are charts drawn in code from the run's palette. A `data` shot still needs a label, usually a title. `sfx` names are `click tick pop thump drop stamp knock rip rustle scratch whoosh swish riser chime coin hum sizzle` and `hush`, which is silence, not a sound. A lights entry may carry `"layer": "<id>"` to light one layer only.
+- `scripts/scene/check.mjs <run> <cut>` adds the direction rules the gate enforces: no shot over 12 seconds, a change at least every 2.5 seconds, all four direction fields, a camera move and a sound in every shot, no more than three shots in a row with one technique, a fact id behind every number, and one or two `hush`.
 
 ## Assets
 
-`cuts/<cut>/assets.json` maps `<shot id>.keyframe`, `.plate`, `.layer.<id>`, and `.pose.<id>` to files under `assets/`. Files are named by the hash of prompt, references, and kind. An unchanged shot therefore costs nothing in a later cut.
+`cuts/<cut>/assets.json` maps `<shot id>.keyframe`, `.plate`, `.layer.<id>`, and `.pose.<id>` to files under `assets/`. A value is a run-relative path, or a path relative to the cut folder, or `{ "file": path }`. A layer file is a full-frame RGBA cut-out. A translated cut reads the assets of the current cut. Files are named by the hash of prompt, references, and kind. An unchanged shot therefore costs nothing in a later cut.
 
 `scripts/images/providers.mjs` exports `pickProvider()` and `generate({ prompt, refs, out, provider })`. Providers are `codex`, `gemini`, and `fake`. `scripts/keys.mjs` exports `loadKeys()` and is the only reader of secrets. A key value never reaches a log, a file in the run, or an error message.
+
+## Build and render
+
+- `build:<cut>` writes `cuts/<cut>/project/` (a HyperFrames project: `index.html`, `scene.css`, `engine.js`, `gsap.min.js`, `fonts/`, `assets/` with `mix.wav`) and `cuts/<cut>/build.json` (`seconds`, `shots[{id,start,end,technique}]`, `loudness`, `hash`). Its gate runs `hyperframes lint` and `check`, and fails on a missing picture, an empty or full-frame cut-out, or a mix away from -14 LUFS. All code is in `scripts/scene/` and `scripts/audio/`, and the one scene engine is `templates/engine.js`, not one HTML file per technique.
+- `render:<cut>` writes `cuts/<cut>/video.mp4`, `sheet.jpg` (one frame per shot), `frames/<shot id>.jpg`, and `render.json`. The final cut and each fix also write `out/final.mp4` and `out/sheet.jpg`. A language cut writes `out/final.<lang>.mp4`.
+- `critique` runs two isolated tasks, `eyes` (pictures, no sound) and `ears` (words and sound plan, no pictures). They write `critique/eyes.json` and `critique/ears.json`. The stage merges them into `critique.json` (each note gains `by`) and `critique.md`. Each critic needs at least 3 notes.
+- `revise` is owned by F6 (`scripts/stages/revise.mjs`). It writes `cuts/final/shots.json` and fails when a shot named in a note is unchanged.
 
 ## Test mode
 
