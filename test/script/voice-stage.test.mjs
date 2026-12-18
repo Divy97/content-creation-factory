@@ -111,3 +111,18 @@ test('a language with no voice yet fails with a plain reason, outside test mode'
     process.env.FACTORY_FAKE = '1';
   }
 });
+
+test('the gate fails a line the recogniser mostly missed, and forgives a single missed word', async () => {
+  const dir = newRun();
+  await go(dir);
+  const run = openRun(dir);
+  const stage = voiceStage(cut);
+  const report = run.json('cuts/en-voice/voice.json');
+  const set = (id, asr, missed) => Object.assign(report.lines.find((l) => l.id === id), { asr, missed });
+  set('l8', 0.83, 1);
+  run.write('cuts/en-voice/voice.json', report);
+  assert.deepEqual(stage.gate(run), []);
+  set('l8', 0.67, 2);
+  run.write('cuts/en-voice/voice.json', report);
+  assert.match(stage.gate(run).join(' '), /^l8: the recogniser heard 67% of its words/);
+});

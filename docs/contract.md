@@ -193,3 +193,7 @@ Language stages come after every fix stage, and a language cut reads the current
 - The revision is a second cut, not a loop, so the run stays a straight list.
 - Skills live under `skills/<name>/SKILL.md` in both hosts.
 - The Claude Code manifest declares no `userConfig` keys. Those values reach only hooks, not the scripts a skill runs, so a key saved there would look set and not work. Both hosts use `scripts/setup-key.mjs`, which the user runs in a terminal.
+- A script line has no shot field. The direction stage assigns lines to shots.
+- The voice folder also holds `voice.json` (per line: recogniser score, missed words, words a second) and `lines/`, a cache of one clip per line named by a hash of its text and delivery. Lines missing from the cache are spoken in one request and cut apart at the pauses, because the free Gemini tier allows 10 requests a day for each model. A model out of quota hands over to the next one.
+- `scripts/gates/facts.mjs` also checks the shape of `script.json`: 8 to 16 lines, at most 22 words in a line, no characters a voice reads badly, a delivery note on every line, a spoken length within 15 percent of `brief.seconds`, and a last line that echoes the first.
+- The script and voice tests live in `test/script/`, not beside the gate.

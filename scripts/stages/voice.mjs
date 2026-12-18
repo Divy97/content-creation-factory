@@ -16,6 +16,8 @@ const TAKES = 2;
 const DURATION_SLACK = 0.25;
 const round = (n, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
 
+// One missed word is the recogniser's slip as often as the voice's, and on a short line it is more than 15 percent.
+const isWeak = ({ match, missed }) => match < MATCH_MIN && missed > 1;
 const isFake = () => process.env.FACTORY_FAKE === '1';
 
 /**
@@ -73,7 +75,7 @@ export default (cut) => ({
     let result;
     for (let attempt = 1; ; attempt++) {
       result = mix(lines, clips, tmp, provider);
-      const weak = lines.filter((_, i) => result.aligned[i].match < MATCH_MIN);
+      const weak = lines.filter((_, i) => isWeak(result.aligned[i]));
       if (!weak.length || attempt >= TAKES || isFake()) break;
       log(`  new take for ${weak.map((l) => l.id).join(', ')}, the recogniser did not hear them well`);
       await speakLines(weak);
@@ -94,9 +96,9 @@ export default (cut) => ({
       cached: lines.length - made.size,
       lines: lines.map((l, i) => {
         const span = result.placed[i].end - result.placed[i].start;
-        const wps = round(tokensOf(l.text).length / span, 2);
+        const wps = round(result.aligned[i].count / span, 2);
         // Pace is a note for a human to check by ear. The voice speeds up and slows down on its own.
-        return { id: l.id, asr: round(result.aligned[i].match, 2), wps, ...(wps < WPS.min || wps > WPS.max ? { note: `${wps} words a second is outside ${WPS.min} to ${WPS.max}, listen to it` } : {}), cached: !made.has(l.id) };
+        return { id: l.id, asr: round(result.aligned[i].match, 2), missed: result.aligned[i].missed, wps, ...(wps < WPS.min || wps > WPS.max ? { note: `${wps} words a second is outside ${WPS.min} to ${WPS.max}, listen to it` } : {}), cached: !made.has(l.id) };
       }),
       makeSeconds: round((Date.now() - started) / 1000, 1),
     };
@@ -112,7 +114,7 @@ export default (cut) => ({
     reasons.push(...validateTiming(timing, script));
     const report = run.json(`${cut.voice}/voice.json`);
     for (const l of report.lines) {
-      if (l.asr < MATCH_MIN) reasons.push(`${l.id}: the recogniser heard ${Math.round(l.asr * 100)}% of its words, ${Math.round(MATCH_MIN * 100)}% is the minimum. Change the line text and run again`);
+      if (isWeak({ match: l.asr, missed: l.missed })) reasons.push(`${l.id}: the recogniser heard ${Math.round(l.asr * 100)}% of its words, ${Math.round(MATCH_MIN * 100)}% is the minimum. Change the line text and run again`);
     }
     const brief = run.json('brief.json');
     if (cut.lang === brief.lang && Math.abs(timing.seconds - brief.seconds) > brief.seconds * DURATION_SLACK) {
@@ -133,6 +135,7 @@ function mix(lines, clips, out, provider) {
   const loudness = finalize(samples, out);
   const heard = provider.transcribe(out, lines.flatMap((l) => tokensOf(l.text)));
   const wave = decode(out);
-  const aligned = alignScript({ lines: placed.map((p, i) => ({ text: lines[i].text, ...p })), heard, runs: speechRuns(wave), env: envelope(wave) });
+  const aligned = alignScript({ lines: placed.map((p, i) => ({ text: lines[i].text, ...p })), heard, runs: speechRuns(wave), env: envelope(wave) })
+    .map((a, i) => ({ ...a, count: tokensOf(lines[i].text).length, missed: Math.round(tokensOf(lines[i].text).length * (1 - a.match)) }));
   return { placed, aligned, loudness };
 }
