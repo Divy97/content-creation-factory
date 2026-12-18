@@ -1,0 +1,66 @@
+// Fetches each source URL in ledger.json and checks that the page holds the quote or the numbers.
+// A blocked or script-built page is a warning. A page that loads without the claim is a failure.
+
+const WARN = 'warning';
+const MIN_TEXT = 300;
+const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15';
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: "'", lsquo: "'", rdquo: '"', ldquo: '"', ndash: '-', mdash: '-', hellip: '...' };
+
+export function htmlToText(html) {
+  return html
+    .replace(/<(script|style|noscript|svg)[\s\S]*?<\/\1>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&([a-z]+);/gi, (m, n) => ENTITIES[n.toLowerCase()] ?? m)
+    .replace(/\s+/g, ' ');
+}
+
+// Letters and digits only, so quote marks, dashes, and spacing cannot cause a miss.
+const squash = (s) => s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+const digitTokens = (numbers) => numbers.flatMap((n) => n.match(/\d[\d,]*(?:\.\d+)?/g) ?? []).map((t) => t.replace(/,/g, ''));
+const hasNumber = (text, tok) => new RegExp(`(?<![\\d.])${tok.replace('.', '\\.')}(?!\\d)`).test(text.replace(/(\d),(?=\d)/g, '$1'));
+
+export async function fetchPage(url) {
+  const res = await fetch(url, { headers: { 'user-agent': UA, accept: 'text/html,*/*' }, redirect: 'follow', signal: AbortSignal.timeout(20_000) });
+  const type = res.headers.get('content-type') ?? '';
+  return { status: res.status, type, text: /html|text|xml/i.test(type) || !type ? await res.text() : '' };
+}
+
+function judge(fact, source, page) {
+  const base = { fact: fact.id, url: source.url };
+  if (/(^|\.)(youtube\.com|youtu\.be)$/.test(new URL(source.url).hostname)) return { ...base, status: WARN, detail: 'YouTube pages cannot be checked here' };
+  if (page.error) return { ...base, status: WARN, detail: `could not load the page (${page.error})` };
+  if (page.status === 404 || page.status === 410) return { ...base, status: 'failed', detail: `the page does not exist (HTTP ${page.status})` };
+  if (page.status >= 400) return { ...base, status: WARN, detail: `blocked (HTTP ${page.status})` };
+  if (!page.text) return { ...base, status: WARN, detail: `not a text page (${page.type}), not checked` };
+  const text = htmlToText(page.text);
+  if (text.length < MIN_TEXT) return { ...base, status: WARN, detail: 'the page has almost no text, so it is probably built by script' };
+  if (squash(text).includes(squash(source.quote))) return { ...base, status: 'ok', detail: 'quote found' };
+  const nums = digitTokens(fact.numbers);
+  if (nums.length && nums.every((n) => hasNumber(text, n))) return { ...base, status: 'ok', detail: 'numbers found, quote not found word for word' };
+  const missing = nums.filter((n) => !hasNumber(text, n));
+  return { ...base, status: 'failed', detail: `the page loads but has not the quote${missing.length ? ` and not the number${missing.length > 1 ? 's' : ''} ${missing.join(', ')}` : ''}` };
+}
+
+/**
+ * Writes sources-check.json in the run and returns the failures as reasons.
+ * @param {{ fetchPage?: typeof fetchPage }} [opts]
+ */
+export async function checkSources(run, { fetchPage: get = fetchPage } = {}) {
+  const ledger = run.json('ledger.json');
+  const pairs = ledger.facts.flatMap((fact) => fact.sources.map((source) => ({ fact, source })));
+  const pages = new Map();
+  const urls = [...new Set(pairs.map((p) => p.source.url))];
+  let cursor = 0;
+  await Promise.all(Array.from({ length: Math.min(6, urls.length) }, async () => {
+    while (cursor < urls.length) {
+      const url = urls[cursor++];
+      pages.set(url, await get(url).catch((e) => ({ error: e.cause?.code ?? e.message })));
+    }
+  }));
+  const results = pairs.map(({ fact, source }) => judge(fact, source, pages.get(source.url)));
+  run.write('sources-check.json', { checkedAt: new Date().toISOString(), results });
+  return results.filter((r) => r.status === 'failed').map((r) => `${r.fact} source ${r.url}: ${r.detail}`);
+}
