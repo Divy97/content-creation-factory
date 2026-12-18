@@ -1,5 +1,5 @@
-import { readdirSync } from 'node:fs';
-import { isAbsolute } from 'node:path';
+import { mkdirSync, readdirSync } from 'node:fs';
+import { dirname, isAbsolute } from 'node:path';
 import { Busy, hashInputs, moveToStale, openRun, withRun } from './store.mjs';
 import { NotBuilt, stagesFor as defaultStagesFor } from './stages.mjs';
 
@@ -101,6 +101,8 @@ function issue(run, id, todo, rec) {
   const tasks = todo.map((t) => {
     const prompt = `prompts/${id.replace(/:/g, '-')}/${t.id}.md`;
     run.write(prompt, promptText(run, t, rec.retry));
+    // An agent may write with a plain shell redirect, which does not create folders.
+    for (const o of t.out) mkdirSync(dirname(run.path(o)), { recursive: true });
     return { id: t.id, prompt: run.path(prompt), out: t.out.map((o) => run.path(o)), tier: t.tier ?? 'strong', web: t.web ?? false };
   });
   run.save();

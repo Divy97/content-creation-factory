@@ -354,3 +354,10 @@ test('run.json keeps stage records with timings', async () => {
   assert.equal(typeof rec.ms, 'number');
   assert.ok(rec.startedAt && rec.doneAt);
 });
+
+test('issuing a task creates the folders of its outputs, for a host that writes with a shell redirect', async () => {
+  const dir = newRun();
+  const r = await go(dir, [agent('a', [{ id: 't', out: ['deep/er/t.txt'] }])]);
+  assert.equal(r.status, 'tasks');
+  assert.equal(existsSync(join(dir, 'deep/er')), true);
+});
