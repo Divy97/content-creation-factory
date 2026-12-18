@@ -1,4 +1,4 @@
-import { dirname, isAbsolute, join, basename } from "node:path";
+import { dirname, join, basename } from "node:path";
 import { existsSync } from "node:fs";
 import { baseLang } from "../run/cuts.mjs";
 
@@ -23,8 +23,9 @@ export function cutPaths(run, cut) {
 function assetFile(run, cut, value) {
   const rel = typeof value === "string" ? value : value?.file;
   if (!rel) return null;
-  if (isAbsolute(rel)) return existsSync(rel) ? rel : null;
-  for (const guess of [rel, join(dirname(cut.shots), rel), join("assets", basename(rel))]) if (run.exists(guess)) return run.path(guess);
+  for (const guess of [rel, join(dirname(cut.shots), rel), join("assets", basename(rel))]) {
+    try { if (run.exists(guess)) return run.path(guess); } catch { /* a path outside the run folder is skipped */ }
+  }
   return null;
 }
 

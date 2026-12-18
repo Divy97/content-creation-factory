@@ -601,7 +601,7 @@
       const hero = items.findIndex((i) => i.hero);
       const star = hero < 0 ? items.length - 1 : hero;
       const color = mark.paper ? "var(--accent)" : "var(--accent-bright)";
-      node.insertAdjacentHTML("beforeend", `<svg width="${mark.w}" height="${mark.h}"><path d="M${pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
+      node.insertAdjacentHTML("beforeend", `<svg width="${Number(mark.w)}" height="${Number(mark.h)}"><path d="M${pts.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L")}" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>`);
       const path = node.querySelector("path");
       const length = path.getTotalLength();
       path.style.strokeDasharray = length;
