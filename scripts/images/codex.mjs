@@ -108,7 +108,7 @@ export async function generate({ prompt, refs = [], out, timeoutMs = 300_000, re
         await toPng(file, out);
         return;
       }
-      why = r.timedOut ? `timed out after ${Math.round(timeoutMs / 1000)} s` : `codex exited ${r.code} without a portrait image`;
+      why = r.timedOut ? `timed out after ${Math.round(timeoutMs / 1000)} s` : `codex exited ${r.code} without a portrait image: ${String(r.tail).replace(/\s+/g, ' ').slice(-240)}`;
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
