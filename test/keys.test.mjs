@@ -28,15 +28,13 @@ test('file only', () => withCleanEnv({}, (dir) => {
   assert.equal(k.SARVAM_API_KEY.value, 'file-sar');
 }));
 
-test('env wins over plugin config, which wins over the file', () => withCleanEnv({
+test('env wins over the file', () => withCleanEnv({
   GEMINI_API_KEY: 'env-gem',
-  CLAUDE_PLUGIN_OPTION_GEMINI_API_KEY: 'plugin-gem',
-  CLAUDE_PLUGIN_OPTION_SARVAM_API_KEY: 'plugin-sar',
 }, (dir) => {
   writeKeys(dir, 'GEMINI_API_KEY=file-gem\nSARVAM_API_KEY=file-sar\n');
   const k = loadKeys();
   assert.deepEqual([k.GEMINI_API_KEY.value, k.GEMINI_API_KEY.source], ['env-gem', 'env']);
-  assert.deepEqual([k.SARVAM_API_KEY.value, k.SARVAM_API_KEY.source], ['plugin-sar', 'plugin-config']);
+  assert.deepEqual([k.SARVAM_API_KEY.value, k.SARVAM_API_KEY.source], ['file-sar', 'file']);
 }));
 
 test('neither gives null for every key', () => withCleanEnv({}, () => {

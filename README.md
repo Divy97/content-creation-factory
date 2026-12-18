@@ -35,7 +35,7 @@ Never paste a key into a chat. Run this in your own terminal. It hides what you 
 node <plugin folder>/scripts/setup-key.mjs GEMINI_API_KEY
 ```
 
-`/factory:setup` prints the exact command with the real path. A key is read from the environment first, then from `CLAUDE_PLUGIN_OPTION_<KEY>` (Claude Code's configure screen), then from the key file. Set `FACTORY_CONFIG_DIR` to move the key file.
+`/factory:setup` prints the exact command with the real path. A key is read from the environment first, then from the key file. Set `FACTORY_CONFIG_DIR` to move the key file.
 
 ## Commands
 

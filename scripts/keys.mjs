@@ -36,7 +36,7 @@ function secret(value, source) {
 
 /**
  * @param {{ useFile?: boolean }} [opts] useFile false skips the key file, so a bad file cannot hide the other sources.
- * @returns {Record<string, { value: string, source: 'env' | 'plugin-config' | 'file' } | null>}
+ * @returns {Record<string, { value: string, source: 'env' | 'file' } | null>}
  */
 export function loadKeys({ useFile = true } = {}) {
   const fromFile = useFile ? readFileKeys() : {};
@@ -44,7 +44,6 @@ export function loadKeys({ useFile = true } = {}) {
   for (const name of KEY_NAMES) {
     const candidates = [
       ['env', process.env[name]],
-      ['plugin-config', process.env[`CLAUDE_PLUGIN_OPTION_${name}`]],
       ['file', fromFile[name]],
     ];
     const hit = candidates.find(([, v]) => v && v.trim());

@@ -30,8 +30,6 @@ node "<root>/scripts/setup-key.mjs" GEMINI_API_KEY
 
 Use `SARVAM_API_KEY` in place of the name for the Sarvam key. Running it again replaces the old value.
 
-Claude Code also offers a key screen for this plugin (`/plugin`, then factory, then configure). Skill commands may not see those values, so prefer the command above.
-
 ## Step 3. Confirm
 
 When the user says they ran it, run doctor again. Done when the last line is `doctor ok`.

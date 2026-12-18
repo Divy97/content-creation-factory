@@ -178,3 +178,4 @@ A cut is one version of the video. `cut` is `{ id, lang, shots, script, voice, d
 - The three top concepts each get a rendered peak frame before the pick, because the checkpoint asks the user to choose between concepts they can see. The hook and end frames follow the pick.
 - The revision is a second cut, not a loop, so the run stays a straight list.
 - Skills live under `skills/<name>/SKILL.md` in both hosts.
+- The Claude Code manifest declares no `userConfig` keys. Those values reach only hooks, not the scripts a skill runs, so a key saved there would look set and not work. Both hosts use `scripts/setup-key.mjs`, which the user runs in a terminal.
