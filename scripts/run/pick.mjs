@@ -30,6 +30,12 @@ export function pick(run, id) {
   return { ok: true, message: `Picked ${want}. Run next to continue.` };
 }
 
+/** The entry `factory.mjs pick <run> <id>` calls. */
+export default (run, [id]) => {
+  const r = pick(run, id);
+  return r.ok ? { picked: String(id).trim().toUpperCase(), message: r.message } : { error: r.message };
+};
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [, , runDir, id] = process.argv;
   const r = pick(runDir, id);
