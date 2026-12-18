@@ -33,7 +33,13 @@ const MAX_HOPS = 5;
 export function isPrivateAddress(ip) {
   if (isIP(ip) === 6) {
     const v = ip.toLowerCase();
-    if (v.startsWith('::ffff:')) return isPrivateAddress(v.slice(7));
+    // An IPv4 inside IPv6 may be written dotted (::ffff:127.0.0.1) or hex (::ffff:7f00:1).
+    const mapped = v.match(/^(?:::ffff:|::)(?:(\d+\.\d+\.\d+\.\d+)|([0-9a-f]{1,4}):([0-9a-f]{1,4}))$/);
+    if (mapped) {
+      if (mapped[1]) return isPrivateAddress(mapped[1]);
+      const hi = parseInt(mapped[2], 16), lo = parseInt(mapped[3], 16);
+      return isPrivateAddress(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+    }
     return v === '::1' || v === '::' || /^f[cd]/.test(v) || /^fe[89ab]/.test(v);
   }
   const [a, b] = ip.split('.').map(Number);

@@ -56,3 +56,11 @@ test('404 fails, while blocked, script-built, offline, and YouTube pages only wa
 test('htmlToText drops scripts and decodes entities', () => {
   assert.equal(htmlToText('<script>x()</script><b>A &amp; B</b> &#8377;5').trim(), 'A & B ₹5');
 });
+
+import { isPrivateAddress as priv } from '../../scripts/run/sources.mjs';
+import { test as t2 } from 'node:test';
+import assert2 from 'node:assert/strict';
+t2('private addresses are refused in every spelling', () => {
+  for (const ip of ['127.0.0.1', '10.1.2.3', '169.254.169.254', '192.168.0.1', '::1', '::ffff:127.0.0.1', '::ffff:7f00:1', '::ffff:a9fe:a9fe', 'fe80::1', 'fd00::1']) assert2.ok(priv(ip), ip);
+  for (const ip of ['8.8.8.8', '93.184.216.34', '2606:4700:4700::1111']) assert2.ok(!priv(ip), ip);
+});
