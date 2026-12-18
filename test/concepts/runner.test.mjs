@@ -54,7 +54,8 @@ test('research to pick to the next stage, through the real runner', async () => 
   r = await next(dir, { stagesFor: stages, log });
   assert.equal(r.status, 'failed');
   assert.equal(r.stage, 'style');
-  assert.match(r.help, /not built yet/);
+  // The style stage is built now, but this fixture has no look.json, so it fails there.
+  assert.doesNotMatch(r.help, /not built yet/);
   const done = Object.keys(openRun(dir).state.stages);
   assert.ok(['cliches', 'concepts', 'pool', 'judge', 'pick'].every((id) => done.includes(id)));
 });
