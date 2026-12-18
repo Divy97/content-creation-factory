@@ -7,8 +7,8 @@ export const SUPPORTED = { hi: 'Hindi', gu: 'Gujarati' };
 export default async function lang(run, args) {
   const code = String(args?.[0] ?? '').trim().toLowerCase();
   if (!code) return { error: 'usage: factory.mjs lang <run> <hi or gu>' };
+  if (code === baseLang(run)) return { error: `The video is already in ${SUPPORTED[code] ?? code}. Name another language: hi for Hindi or gu for Gujarati.` };
   if (!SUPPORTED[code]) return { error: `"${code}" is not a language this release can voice. Use hi for Hindi or gu for Gujarati.` };
-  if (code === baseLang(run)) return { error: `The video is already in ${SUPPORTED[code]}.` };
 
   const name = SUPPORTED[code];
   const finished = run.state.stages[`render:final`]?.done && run.exists('out/final.mp4');
