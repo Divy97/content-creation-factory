@@ -1,0 +1,37 @@
+---
+name: setup
+description: Use when the user installs factory for the first time, runs /factory:setup, or doctor reports a missing API key. Gets this machine ready and tells the user how to store keys safely.
+---
+
+# Factory setup
+
+`<root>` is `${CLAUDE_PLUGIN_ROOT}`. If that shows up unexpanded (Codex), use the folder two levels above this SKILL.md.
+
+## Step 1. Check
+
+```bash
+node "<root>/scripts/doctor.mjs"
+```
+
+Show the output. Explain each `fail` line and its `Fix:` command. Run a fix only after the user agrees, and never install system packages yourself.
+
+## Step 2. Keys
+
+Keys live in `~/.config/factory/keys.env`, mode 600. Doctor says which are missing:
+
+- `GEMINI_API_KEY` is needed for English voice. It also draws images when Codex is not available.
+- `SARVAM_API_KEY` is optional. It is only for Hindi and Gujarati voice.
+
+Never ask for a key in chat, and never accept one if the user pastes it. If they paste one, tell them to rotate it. Give the user this command to run in their own terminal. Its prompt hides what they type:
+
+```bash
+node "<root>/scripts/setup-key.mjs" GEMINI_API_KEY
+```
+
+Use `SARVAM_API_KEY` in place of the name for the Sarvam key. Running it again replaces the old value.
+
+Claude Code also offers a key screen for this plugin (`/plugin`, then factory, then configure). Skill commands may not see those values, so prefer the command above.
+
+## Step 3. Confirm
+
+When the user says they ran it, run doctor again. Done when the last line is `doctor ok`.
