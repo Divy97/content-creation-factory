@@ -46,7 +46,8 @@ Each file `scripts/stages/<name>.mjs` default-exports a factory `(cut) => Stage`
  *   ask?: (run: Run) => null | { message: string, show: string[] }   // null is answered
  * }} Stage */
 /** @typedef {{
- *   dir: string, state: object,
+ *   dir: string, state: object,                       // the parsed run.json: stages, fixes, langs, lang
+ *   save: () => void,                                 // writes state to run.json, atomically
  *   path: (rel: string) => string,
  *   read: (rel: string) => string, json: (rel: string) => any, exists: (rel: string) => boolean,
  *   write: (rel: string, data: string | Buffer | object) => void    // atomic, temporary file then rename
@@ -56,15 +57,18 @@ Each file `scripts/stages/<name>.mjs` default-exports a factory `(cut) => Stage`
 Rules the runner enforces:
 
 - A stage is done when its recorded input hash matches its current inputs plus `version`, and its outputs exist. Done stages print `skip`.
+- A not-done stage runs in this order: `tasks` (only the tasks whose outputs are missing), then `ask`, then `run`, then the outputs check, then `gate`.
 - A user may edit any output by hand. Only later stages rerun.
 - When inputs change, the runner moves the stage's old outputs to `.stale/` before it runs the stage.
 - An agent stage returns only the tasks whose outputs are missing, so a killed run keeps finished tasks.
 - When a gate fails on an agent stage, the runner appends the reasons to the brief and reissues the tasks, three attempts in all. `--retry` resets the count.
-- `run.json` is written atomically. A lock file holds the pid, and a lock whose pid is dead is stale.
+- When a stage finishes, any later stage that lists one of the same output files is no longer done. This is how `render:final` and `render:fix-N`, which both write `out/final.mp4`, stay in step.
+- `run.json` is written atomically. A lock file holds the pid, and a lock whose pid is dead is stale. `factory.mjs` takes the lock for `next`, `pick`, `fix`, and `lang`, so a command that finds it held exits with an error that says to wait.
+- `pick`, `fix`, and `lang` are modules `scripts/run/<name>.mjs` that default-export `async (run, args) => object`. `args` is the list of words after the run path. They run under the lock and queue work by editing `run.state` and calling `run.save()`. Queued fixes are `state.fixes: [{ n, at, shot, instruction }]` and queued languages are `state.langs: ["hi"]`.
 
 ## Stage order
 
-`scripts/run/stages.mjs` exports `stagesFor(run)`. It loads stage modules lazily. A module that does not exist yet ends the run with `failed` and `help: "stage <id> is not built yet"`.
+`scripts/run/stages.mjs` exports `stagesFor(run)`, a list of `{ id, load }`. `load()` imports `scripts/stages/<module>.mjs` and calls its factory with the cut, and only the runner calls it, when it reaches the stage. A module that does not exist yet ends the run with `failed` and `help: "stage <id> is not built yet"`.
 
 | Id | Kind | Main outputs |
 | --- | --- | --- |
@@ -88,7 +92,15 @@ Rules the runner enforces:
 | for each fix N: `fix:N`, `assets:fix-N`, `build:fix-N`, `render:fix-N` | agent, then script | `cuts/fix-N/`, `out/final.mp4` |
 | for each language L: `translate:L`, `voice:L`, `build:L`, `render:L` | agent, then script | `cuts/L/`, `out/final.L.mp4` |
 
-A cut is one version of the video. `cut` is `{ id, lang, shots, script, voice, dir }`, where `shots`, `script`, and `voice` are run-relative paths. Draft, final, each fix, and each language are cuts, so the fix and language paths reuse the same three stages. `scripts/run/cuts.mjs` exports `cutsFor(run)`, `cut(run, id)`, and `currentCut(run)` (the last fix, else final).
+A cut is one version of the video. `cut` is `{ id, lang, shots, script, voice, dir }`, where `shots`, `script`, and `voice` are run-relative paths. Draft, final, each fix, and each language are cuts, so the fix and language paths reuse the same three stages. `scripts/run/cuts.mjs` exports `cutsFor(run)`, `cut(run, id)`, `currentCut(run)` (the last fix, else final), and `previousCut(run, id)` (the cut a fix starts from).
+
+| Cut | `dir` | `shots` | `script` | `voice` |
+| --- | --- | --- | --- | --- |
+| `draft`, `final` | `cuts/<id>` | `cuts/<id>/shots.json` | `script.json` | `cuts/<lang>-voice`, with `lang` from `brief.lang` |
+| `fix-N` | `cuts/fix-N` | `cuts/fix-N/shots.json`, starting from the previous cut's shots | `script.json` | as above |
+| language `L` | `cuts/L` | the shots of the current cut | `cuts/L/script.json` | `cuts/L-voice` |
+
+Language stages come after every fix stage, and a language cut reads the current cut's shots. A language queued before a later fix therefore rebuilds on the fixed shots, and does not translate again, because translation reads only the script. A module `voice` is the stage `voice` for the draft cut and `voice:L` for a language cut.
 
 ## Data shapes
 
@@ -97,7 +109,7 @@ A cut is one version of the video. `cut` is `{ id, lang, shots, script, voice, d
 ```jsonc
 // brief.json
 { "topic": "", "proposition": "one sentence", "audience": "", "lang": "en", "seconds": 45,
-  "angle": "", "sourceUrls": [], "mustSay": ["F1", "F4"] }   // mustSay is filled by research, 3 to 5 ids
+  "angle": "", "sourceUrls": [] }   // seconds is 30 to 60. mustSay lives in ledger.json: research reads brief.json, so it cannot rewrite it
 
 // ledger.json
 { "facts": [{ "id": "F1", "claim": "", "numbers": ["543", "824"], "confidence": "high|medium",
@@ -157,8 +169,8 @@ A cut is one version of the video. `cut` is `{ id, lang, shots, script, voice, d
 }] }
 ```
 
-- The canvas is 1080 by 1920. Captions own y 1380 to 1500. No label may overlap that band.
-- `T` is an anchor: `{ "line": "l1", "word": 4, "offset": 0.1 }`, or `{ "line": "l1", "frac": 0.6 }`. `word` is a zero-based index. The build resolves anchors against `timing.json`, so a translated cut retimes itself. For a translated cut, a word index becomes the same fraction of the line.
+- The canvas is 1080 by 1920. Captions own y 1380 to 1500. No label may overlap that band. A label's box is `x`, `y`, `w` by a height set by its style (`tag` 90, `title` 200, `number` 240, `note` 140, plus 60 when it has `sub`), and the validator and the build both use these heights.
+- `T` is an anchor: `{ "line": "l1", "word": 4, "offset": 0.1 }`, or `{ "line": "l1", "frac": 0.6 }`. `word` is a zero-based index into the line's words, and an anchor names a line of its own shot. The build resolves anchors against `timing.json`, so a translated cut retimes itself. For a translated cut, a word index becomes the same fraction of the line.
 - A shot runs from the start of its first line to the start of the next shot's first line. Every script line belongs to exactly one shot, in order.
 - `layers` needs 1 to 4 layers. `stopmotion` needs 5 to 12 poses. `data` needs labels and may have no layers.
 - The renderer clamps the camera, so a move can never show past the plate.
