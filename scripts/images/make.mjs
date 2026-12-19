@@ -19,10 +19,11 @@ export class ImageFailed extends Error {}
  * @param {string[]} [o.refs]   absolute paths of reference images
  * @param {(tmp: string) => Promise<string[]>} [o.check] extra gate, run after the image gate
  * @param {(tmp: string) => Promise<void>} [o.commit]    moves outputs into place once everything passed
+ * @param {object} [o.limits]  overrides for the image gate (a keyed layer is mostly flat key colour)
  * @param {boolean} [o.ocr]     look for baked-in text
  * @param {string} [o.logFile]  jsonl file that records provider and seconds
  */
-export async function makeImage({ prompt, refs = [], out, label, provider, check, commit, ocr = false, logFile }) {
+export async function makeImage({ prompt, refs = [], out, label, provider, check, commit, ocr = false, logFile, limits }) {
   const tmp = join(dirname(out), `.part-${randomBytes(4).toString('hex')}.png`);
   let text = prompt;
   let reasons = [];
@@ -31,7 +32,7 @@ export async function makeImage({ prompt, refs = [], out, label, provider, check
     for (let attempt = 0; attempt <= MAX_FIXES; attempt++) {
       if (attempt) text = withReasons(prompt, reasons);
       const used = await generate({ prompt: text, refs, out: tmp, provider });
-      reasons = await imageReasons(tmp);
+      reasons = await imageReasons(tmp, limits);
       if (!reasons.length && ocr && used !== 'fake') reasons = await textReasons(tmp);
       if (!reasons.length && check) reasons = await check(tmp);
       if (!reasons.length) {

@@ -66,5 +66,5 @@ export function shapeOf(alpha, w, h, scale) {
     pivot = { left: { x: 0, y: along }, right: { x: w * scale, y: along }, top: { x: along, y: 0 }, bottom: { x: along, y: h * scale } }[main];
   }
   const filled = alpha.reduce((n, a) => n + (a > 110 ? 1 : 0), 0) / alpha.length;
-  return { empty: filled < 0.002, full: filled > 0.97, box, touch, pivot };
+  return { empty: filled < 0.0005, full: filled > 0.97, box, touch, pivot };
 }
