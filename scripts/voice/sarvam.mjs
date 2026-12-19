@@ -16,8 +16,6 @@ export const SETTINGS = {
   speakers: { 'hi-IN': 'shubh', 'gu-IN': 'ratan', 'en-IN': 'shubh' },
   // The one per-request lever Sarvam has. A line's delivery note moves it a little (see paceFor).
   pace: 1.15,
-  // Silence between lines of one take, long enough for splitTake to find the cut.
-  gapSeconds: 0.7,
 };
 // Tests point this at a stand-in. A real run never sets it.
 const base = () => (process.env.SARVAM_API_URL || 'https://api.sarvam.ai').replace(/\/$/, '');
@@ -50,10 +48,13 @@ export function paceFor(delivery, base = SETTINGS.pace) {
   return Math.min(2, Math.max(0.5, Math.round(base * k * 100) / 100));
 }
 
-/** The cache name of one line. It changes when anything that changes the sound changes. */
+/**
+ * The cache name of one line. It changes when anything that changes the sound changes. "whole" marks clips kept as
+ * Sarvam sent them. Older clips were cut out of a joined take, sometimes in the wrong place, and must not be reused.
+ */
 export function keyOf(line) {
   const language = languageOf(line.text) ?? FALLBACK_LANGUAGE;
-  return hashOf('sarvam', SETTINGS.model, SETTINGS.speakers[language], language, paceFor(line.delivery), spokenText(line.text));
+  return hashOf('sarvam', 'whole', SETTINGS.model, SETTINGS.speakers[language], language, paceFor(line.delivery), spokenText(line.text));
 }
 
 const setupCommand = () => `node "${fileURLToPath(new URL('../setup-key.mjs', import.meta.url))}" SARVAM_API_KEY`;
@@ -110,26 +111,22 @@ async function speakLine(line, log) {
 }
 
 /**
- * Speaks the lines and returns the audio as Int16 samples at RATE. Sarvam has no daily quota like the free Gemini
- * tier, so each line is its own request, laid one after another with a pause the voice stage cuts apart.
+ * Speaks the lines and returns one clip per line, each as Int16 samples at RATE. Sarvam has no daily quota like the
+ * free Gemini tier, so each line is its own request and nothing has to be cut apart.
  * @param {{ id?: string, text: string, delivery?: string }[]} lines
+ * @returns {Promise<Int16Array[]>}
  */
 export async function speak(lines, { log = () => {} } = {}) {
   if (!languageOf(lines.map((l) => l.text).join(' '))) {
     throw new VoiceError('language', `Sarvam voice speaks Hindi and Gujarati, and ${lines.map((l) => l.id).join(', ')} has text in neither. Translate the script first`);
   }
   sarvamKey();
-  const gap = new Int16Array(Math.round(SETTINGS.gapSeconds * RATE));
-  const parts = [];
+  const clips = [];
   for (const line of lines) {
     log(`  sarvam ${line.id ?? ''}`.trimEnd());
-    if (parts.length) parts.push(gap);
-    parts.push(await speakLine(line, log));
+    clips.push(await speakLine(line, log));
   }
-  const out = new Int16Array(parts.reduce((n, p) => n + p.length, 0));
-  let at = 0;
-  for (const p of parts) { out.set(p, at); at += p.length; }
-  return out;
+  return clips;
 }
 
 const ALIGN = fileURLToPath(new URL('./align.mjs', import.meta.url));

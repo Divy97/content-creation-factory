@@ -87,14 +87,25 @@ export function speechClock(runs) {
   return { at, inverse, total };
 }
 
+// The recogniser can place a word this far from where it is spoken.
+const HEARD_SLACK = 0.4;
+
 /**
- * Cuts a take into clips at the given boundaries (seconds, one between each pair of lines). A boundary inside a pause
- * becomes its middle, and one inside continuous speech becomes the quietest frame near it.
+ * Cuts a take into clips at the given boundaries (seconds, one between each pair of lines). The recogniser's times are
+ * only a hint, so the cut goes to the middle of a real pause near the boundary: the longest one, less its distance.
+ * With no pause near it, the cut goes to the quietest frame.
  */
 export function cutPoints(x, gaps) {
   const env = envelope(x);
+  const runs = speechRuns(x);
+  const pauses = runs.slice(1).map(([s], i) => [runs[i][1], s]);
   return gaps.map(([end, next]) => {
-    if (next - end > FRAME * 2) return (end + next) / 2;
+    const [from, to] = [Math.min(end, next), Math.max(end, next)];
+    const near = pauses.map(([a, b]) => ({ a, b, away: Math.max(0, a - to, from - b) })).filter((p) => p.away <= HEARD_SLACK);
+    if (near.length) {
+      const { a, b } = near.reduce((m, p) => (p.b - p.a - p.away > m.b - m.a - m.away ? p : m));
+      return (a + b) / 2;
+    }
     const lo = Math.max(0, Math.floor((Math.min(end, next) - 0.12) / FRAME)), hi = Math.min(env.length - 1, Math.ceil((Math.max(end, next) + 0.12) / FRAME));
     let best = lo;
     for (let f = lo; f <= hi; f++) if (env[f] < env[best]) best = f;

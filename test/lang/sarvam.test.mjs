@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { RATE } from '../../scripts/voice/mix.mjs';
 import { RETRY, SETTINGS, keyOf, languageOf, paceFor, speak, spokenText, transcribe } from '../../scripts/voice/sarvam.mjs';
+import { fakeLine } from '../../scripts/voice/fake.mjs';
 import { calls, installFakeSarvam } from './fake-sarvam.mjs';
 import { withCleanEnv } from '../helpers.mjs';
 
@@ -51,17 +52,17 @@ test('without a key, speaking and listening stop with the setup command', async 
   });
 });
 
-test('each line is one request with the key in the header, and the take has a pause between lines', async () => {
+test('each line is one request with the key in the header, and the clips come back whole', async () => {
   await withCleanEnv({ SARVAM_API_KEY: KEY }, async () => {
     const restore = installFakeSarvam();
     calls.tts.length = 0;
     try {
       const lines = [hindi.lines[2], { ...hindi.lines[3], delivery: 'brisk' }];
-      const samples = await speak(lines);
+      const clips = await speak(lines);
       assert.equal(calls.tts.length, 2);
       assert.deepEqual(calls.tts[0], { text: lines[0].text, language_code: 'hi-IN', model: SETTINGS.model, speaker: 'shubh', pace: paceFor(lines[0].delivery), speech_sample_rate: RATE, output_audio_codec: 'wav' });
       assert.equal(calls.tts[1].pace, paceFor('brisk'));
-      assert.ok(samples.length > 2 * RATE * SETTINGS.gapSeconds);
+      assert.deepEqual(clips.map((c) => c.length), lines.map((l) => fakeLine(l.text).samples.length));
       calls.tts.length = 0;
       await speak([gujarati.lines[0]]);
       assert.equal(calls.tts[0].language_code, 'gu-IN');
