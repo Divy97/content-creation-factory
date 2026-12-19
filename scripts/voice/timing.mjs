@@ -54,7 +54,15 @@ function unitsOf(tokens) {
   const units = [];
   let i = 0;
   while (i < tokens.length) {
-    const span = spans.find((n) => n.start >= starts[i] && n.start < starts[i] + tokens[i].length);
+    const end = starts[i] + tokens[i].length;
+    const inside = spans.filter((n) => n.start >= starts[i] && n.start < end);
+    // One recognised token can hold two numbers ("177-65"); the script says them as two words.
+    if (inside.length > 1 && inside.every((n) => n.end <= end)) {
+      for (const n of inside) units.push({ from: i, to: i, key: String(n.value) });
+      i++;
+      continue;
+    }
+    const span = inside[0];
     if (span) {
       let j = i;
       while (j + 1 < tokens.length && starts[j + 1] < span.end) j++;

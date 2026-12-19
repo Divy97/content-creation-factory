@@ -21,3 +21,9 @@ test('"50 प्रतिशत" in the script meets "50%" from the recogniser',
   const heard = at('हर राज्य को बराबर 50% ज़्यादा प्लेटें मिलेंगी।'.split(' '));
   assert.ok(alignScript({ lines, heard })[0].match >= 0.85);
 });
+
+test('"177-65" in one recognised token meets "one hundred seventy seven to sixty five"', () => {
+  const lines = [{ text: 'Rajya Sabha, one hundred seventy seven to sixty five.' }];
+  const heard = at('Rajya Sabha, 177-65.'.split(' '));
+  assert.ok(alignScript({ lines, heard })[0].match >= 0.85);
+});
