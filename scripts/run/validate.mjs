@@ -281,7 +281,7 @@ export function shots(data, sc, tm) {
     const sid = isStr(s?.id) ? s.id : `shots[${i}]`;
     const c = collector(sid);
     if (!c.obj('', s)) { errs.push(...c.errs); return; }
-    if (!isStr(s.id)) c.bad('id', 'expected a non-empty string');
+    if (!isStr(s.id) || !/^[A-Za-z0-9_-]{1,32}$/.test(s.id)) c.bad('id', 'expected 1 to 32 letters, digits, dashes or underscores');
     else if (shotIds.has(s.id)) c.bad('id', `duplicate shot id "${s.id}"`);
     shotIds.add(s.id);
 
