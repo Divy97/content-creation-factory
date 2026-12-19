@@ -12,6 +12,8 @@ const MAX_WORDS_PER_SENTENCE = 16;
 const NEAR = 0.1;
 
 const ATTRIBUTION = /\b(about|around|nearly|almost|roughly|approximately|estimate[sd]?|estimates|says?|said|according to|reports?|reportedly|claims?|expects?|projects?|projected|calculat\w+|analysis|analysts?)\b/i;
+// \b only knows ASCII letters, so the Hindi and Gujarati words are matched as plain substrings.
+const ATTRIBUTION_INDIC = /करीब|क\u0958रीब|क\u093Cरीब|लगभग|तकरीबन|अनुमान|अनुसार|मुताबिक|के हिसाब से|विश्लेषक|कहते हैं|कहता है|कहती है|कहना है|આશરે|લગભગ|અંદાજ|અનુમાન|મુજબ|અનુસાર|વિશ્લેષક|કહે છે|કહેવું છે/u;
 const HOSTILE = /[\u2026\u2014\u2013[\](){}<>*_#@]|\p{Extended_Pictographic}/u;
 const STOP = new Set(['this', 'that', 'with', 'from', 'your', 'they', 'then', 'than', 'have', 'will', 'there', 'their', 'what', 'when', 'were', 'been', 'into', 'just', 'still', 'only', 'more', 'most', 'some', 'does', "doesn't", 'about']);
 
@@ -54,12 +56,12 @@ function checkShape(script) {
     if (hostile) reasons.push(`${id}: the text has "${hostile[0]}", which a voice reads badly or skips. Use a full stop or a comma`);
     const n = wordCount(l.text);
     if (n > MAX_WORDS_PER_LINE) reasons.push(`${id}: ${n} words is too long for one idea, the limit is ${MAX_WORDS_PER_LINE}. Split it`);
-    for (const sentence of l.text.split(/(?<=[.!?])\s+/)) {
+    for (const sentence of l.text.split(/(?<=[.!?\u0964])\s+/)) {
       if (wordCount(sentence) > MAX_WORDS_PER_SENTENCE) reasons.push(`${id}: a sentence has ${wordCount(sentence)} words, the limit is ${MAX_WORDS_PER_SENTENCE}`);
     }
   }
   if (lines.length >= 2 && lines.every((l) => typeof l?.text === 'string')) {
-    const content = (t) => new Set((t.toLowerCase().match(/[\p{L}]{4,}/gu) ?? []).filter((w) => !STOP.has(w)));
+    const content = (t) => new Set((t.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) ?? []).filter((w) => !STOP.has(w)));
     const first = content(lines[0].text);
     if (![...content(lines.at(-1).text)].some((w) => first.has(w))) reasons.push(`the last line shares no word with the first line, so the ending does not echo the hook`);
   }
@@ -92,7 +94,7 @@ function checkFacts(script, ledger, brief) {
       else if (!['high', 'medium'].includes(facts.get(id).confidence)) reasons.push(`${l.id}: cites ${id}, whose confidence is "${facts.get(id).confidence}". Only high or medium facts may be spoken`);
     }
     const known = cited.filter((id) => facts.has(id));
-    if (known.some((id) => facts.get(id).confidence === 'medium') && !ATTRIBUTION.test(l.text)) {
+    if (known.some((id) => facts.get(id).confidence === 'medium') && !(ATTRIBUTION.test(l.text) || ATTRIBUTION_INDIC.test(l.text))) {
       const id = known.find((x) => facts.get(x).confidence === 'medium');
       reasons.push(`${l.id}: cites ${id}, which is medium confidence, but does not attribute it. Name who says it, or hedge it with "about"`);
     }
