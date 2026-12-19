@@ -83,7 +83,13 @@ function checkFit(script, brief) {
 
 const ADJACENT_STOP = new Set([...STOP, 'here', 'also', 'even', 'much', 'many', 'every', 'each', 'like', 'over', 'such', 'them', 'these', 'those', 'would', 'could', 'should', 'because', 'where', 'which', 'while', 'after', 'before', 'again', 'never', 'ever', 'being', 'make', 'makes', 'made', 'goes', 'going', 'come', 'comes', 'take', 'takes', 'same', 'other', 'another', 'back', 'down', 'away', 'once', 'says', 'said', 'does', 'done', 'very', 'really', 'follow', 'share', 'someone']);
 const stem = (w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
-const contentWords = (t) => new Set((t.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) ?? []).filter((w) => !ADJACENT_STOP.has(w)).map(stem));
+// Spoken numbers ("eight hundred fifty", "fifty per cent") and names ("Lok Sabha", "Rajya Sabha") may recur: the rule is about lazy wording.
+const NUMBER_WORDS = new Set(['zero', 'three', 'four', 'five', 'seven', 'eight', 'nine', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'lakh', 'lakhs', 'crore', 'crores', 'million', 'billion', 'cent', 'percent', 'half', 'third', 'quarter']);
+const sentenceStart = (t, at) => /(^|[.!?]\s*)$/u.test(t.slice(0, at).trimEnd() + (at ? ' ' : '')) || !t.slice(0, at).trim();
+const contentWords = (t) => new Set([...t.matchAll(/[\p{L}\p{M}]{4,}/gu)]
+  .filter((m) => !/^\p{Lu}/u.test(m[0]) || sentenceStart(t, m.index))
+  .map((m) => m[0].toLowerCase())
+  .filter((w) => !ADJACENT_STOP.has(w) && !NUMBER_WORDS.has(w)).map(stem));
 
 /** Story rules a code check can judge in English: the hook, the call to action, how many numbers, and repeated words. */
 function checkStory(script, ledger, brief) {
