@@ -1,0 +1,16 @@
+{
+  "title": "જે સંખ્યા અટકી ગઈ",
+  "lines": [
+    { "id": "l1", "text": "સંસદમાં 543 બેઠકો છે, અને ગણતરી અટકેલી છે.", "factIds": ["F1"], "delivery": "flat, almost amused" },
+    { "id": "l2", "text": "1971 માં ભારતે તેને થંભાવી દીધી. 1976 માં આ રોક કાયદો બની.", "factIds": ["F2"], "delivery": "matter of fact, then a beat" },
+    { "id": "l3", "text": "ત્યારે એક સાંસદ લગભગ 10 લાખ લોકો માટે બોલતો હતો.", "factIds": ["F4"], "delivery": "slower, let the number land" },
+    { "id": "l4", "text": "આજે સરેરાશ સાંસદ લગભગ 25 લાખ લોકોની વાત કરે છે.", "factIds": ["F5"], "delivery": "quiet, a little stunned" },
+    { "id": "l5", "text": "તફાવત કેમ? દક્ષિણ ધીમે વધ્યું. ઉત્તર નહીં.", "factIds": ["F6"], "delivery": "curious, quicker" },
+    { "id": "l6", "text": "આ રોક 2026 પછીની પહેલી વસ્તીગણતરી સુધી રહેશે.", "factIds": ["F3"], "delivery": "steady, setting the clock" },
+    { "id": "l7", "text": "વિશ્લેષકો કહે છે, વસ્તી મુજબ નવો નકશો બને તો બેઠકો ઉત્તર તરફ જશે.", "factIds": ["F7"], "delivery": "serious, no rush" },
+    { "id": "l8", "text": "દક્ષિણના નેતાઓ કહે છે, રોક ચાલુ રહે.", "factIds": ["F8"], "delivery": "firm, short" },
+    { "id": "l9", "text": "તો કોની બેઠક જશે, અને કોની વધશે?", "factIds": [], "delivery": "a pause before the question" },
+    { "id": "l10", "text": "543 બેઠકો. આ સમજૂતી જલ્દી પૂરી થશે.", "factIds": ["F1"], "delivery": "low, final" }
+  ],
+  "caption": "ભારતે 1971 માં બેઠકોની ગણતરી થંભાવી હતી. આ રોક 2026 પછી પૂરી થાય છે."
+}

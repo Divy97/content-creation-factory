@@ -20,6 +20,16 @@ If the user gave nothing, ask for one topic, URL, or summary and stop.
 
   It prints `{"run": "<absolute path>"}`. Tell the user the folder name. Pass `--lang en` unless the user named another language.
 
+## A Hindi or Gujarati version
+
+`--lang hi` or `--lang gu` with a run path, or with one run under `./runs`, asks for a translated cut of a video that is finished or being made. It is not a new run, so do not call `new`. Run:
+
+```bash
+node "<root>/scripts/factory.mjs" lang "<run>" hi
+```
+
+An `{"error": ...}` changed nothing: say it in one sentence and stop. Otherwise call `next` and follow the loop. It gives one `translate:<lang>` task, then voices, builds, and renders `out/final.<lang>.mp4`, and reuses every picture. A voice needs `SARVAM_API_KEY`: if `next` prints `failed` with that name, show its `errors` as they are, which hold the setup command, and stop. Say the `done` outputs with their absolute paths.
+
 ## The loop
 
 Run `node "<root>/scripts/factory.mjs" next "<run>"`. It prints one JSON object. Act on `status`, then call `next` again, until it is `checkpoint`, `failed`, or `done`.

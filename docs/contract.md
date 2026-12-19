@@ -163,8 +163,10 @@ Language stages come after every fix stage, and a language cut reads the current
   "camera":  [{ "at": T, "zoom": 1.15, "fx": 264, "fy": 918, "dur": 4, "ease": "" }],
   "lights":  [{ "type": "dark|glow|flicker|spot", "at": T, "dur": 0.4, "x": 0, "y": 0, "r": 300, "color": "#ffdc8c", "to": 1 }],
   "particles": [{ "type": "dust|puff|sparks", "at": T, "dur": 2, "x": 0, "y": 0, "count": 40 }],
-  "labels":  [{ "id": "n1", "style": "tag|title|number|note", "text": "22 lakh", "sub": "people per MP",
+  "labels":  [{ "id": "n1", "style": "tag|title|number|note", "kicker": "BIHAR", "text": "22 lakh", "sub": "people per MP",
                 "x": 70, "y": 1000, "w": 430, "at": T, "dur": 3, "countFrom": 0, "factIds": ["F13"] }],
+  "marks":   [{ "id": "m1", "type": "bars|units|line", "x": 130, "y": 330, "w": 820, "h": 800, "at": T, "dur": 3,
+                "per": 1, "unit": "1 lakh people", "items": [{ "name": "Kerala", "value": 12, "text": "12 lakh", "hero": false, "factIds": ["F2"] }] }],
   "sfx":     [{ "name": "click", "at": T, "gain": 1 }],
   "shake":   [{ "at": T, "strength": 1 }],
   "transition": "cut|fade|whip"
@@ -176,12 +178,31 @@ Language stages come after every fix stage, and a language cut reads the current
 - A shot runs from the start of its first line to the start of the next shot's first line. Every script line belongs to exactly one shot, in order.
 - `layers` needs 1 to 4 layers. `stopmotion` needs 5 to 12 poses. `data` needs labels and may have no layers.
 - The renderer clamps the camera, so a move can never show past the plate.
+- `marks` are charts drawn in code from the run's palette. A `data` shot still needs a label, usually a title. `sfx` names are `click tick pop thump drop stamp knock rip rustle scratch whoosh swish riser chime coin hum sizzle` and `hush`, which is silence, not a sound. A lights entry may carry `"layer": "<id>"` to light one layer only.
+- `scripts/scene/check.mjs <run> <cut>` adds the direction rules the gate enforces: no shot over 12 seconds, a change at least every 2.5 seconds, all four direction fields, a camera move and a sound in every shot, no more than three shots in a row with one technique, a fact id behind every number, and one or two `hush`.
 
 ## Assets
 
-`cuts/<cut>/assets.json` maps `<shot id>.keyframe`, `.plate`, `.layer.<id>`, and `.pose.<id>` to files under `assets/`. Files are named by the hash of prompt, references, and kind. An unchanged shot therefore costs nothing in a later cut.
+`cuts/<cut>/assets.json` maps `<shot id>.keyframe`, `.plate`, `.layer.<id>`, and `.pose.<id>` to files under `assets/`. A value is a run-relative path, or a path relative to the cut folder, or `{ "file": path }`. A layer file is a full-frame RGBA cut-out. A translated cut reads the assets of the current cut. Files are named by the hash of prompt, references, and kind. An unchanged shot therefore costs nothing in a later cut.
 
 `scripts/images/providers.mjs` exports `pickProvider()` and `generate({ prompt, refs, out, provider })`. Providers are `codex`, `gemini`, and `fake`. `scripts/keys.mjs` exports `loadKeys()` and is the only reader of secrets. A key value never reaches a log, a file in the run, or an error message.
+
+## Build and render
+
+- `build:<cut>` writes `cuts/<cut>/project/` (a HyperFrames project: `index.html`, `scene.css`, `engine.js`, `gsap.min.js`, `fonts/`, `assets/` with `mix.wav`) and `cuts/<cut>/build.json` (`seconds`, `shots[{id,start,end,technique}]`, `loudness`, `hash`). Its gate runs `hyperframes lint` and `check`, and fails on a missing picture, an empty or full-frame cut-out, or a mix away from -14 LUFS. All code is in `scripts/scene/` and `scripts/audio/`, and the one scene engine is `templates/engine.js`, not one HTML file per technique.
+- `render:<cut>` writes `cuts/<cut>/video.mp4`, `sheet.jpg` (one frame per shot), `frames/<shot id>.jpg`, and `render.json`. The final cut and each fix also write `out/final.mp4` and `out/sheet.jpg`. A language cut writes `out/final.<lang>.mp4`.
+- `critique` runs two isolated tasks, `eyes` (pictures, no sound) and `ears` (words and sound plan, no pictures). They write `critique/eyes.json` and `critique/ears.json`. The stage merges them into `critique.json` (each note gains `by`) and `critique.md`. Each critic needs at least 3 notes.
+- `revise` is owned by F6 (`scripts/stages/revise.mjs`). It writes `cuts/final/shots.json` and fails when a shot named in a note is unchanged.
+
+## Fix
+
+`factory.mjs fix <run> <m:ss or seconds> "<instruction>"` is `scripts/run/fix.mjs`. It needs a finished video (`out/final.mp4` and the current cut's `build.json`) and no fix still open (a fix is open until `render:fix-N` is done).
+
+- The time is `m:ss`, `h:mm:ss`, or seconds. The shot on screen then is the shot to fix. A shot owns `[start, end)` from the current cut's `build.json`, so a time exactly on a cut belongs to the shot that starts there, and the reply says so. A time at or past the video length prints `{ "error", "seconds" }`, exits 1, and changes nothing.
+- On success it copies `out/final.mp4` to `out/final.<n>.mp4`, writes `cuts/fix-<n>/fix.json` (`{ n, at, shot, from, to, instruction }`), pushes `{ n, at, shot, instruction }` onto `state.fixes`, and prints `{ fix, shot, span, why, keeps, message }`. It makes no picture. The plan's "marks assets and build stale" needs no code: the new cut's stages have new inputs, so they run, and only the files of changed prompts are new.
+- `fix:<n>` (`scripts/stages/fix.mjs`, brief `templates/briefs/fix.md`) is an agent stage with one task, `fix`, that writes `cuts/fix-<n>/shots.json`. Before the gate, code puts every shot except the asked one back as it was in the previous cut, so no other shot can change. The gate runs the direction rules (`scripts/scene/check.mjs`), so a number still needs a fact id, and it refuses a shot whose `lines` moved or that is unchanged.
+- `assets:fix-N`, `build:fix-N`, and `render:fix-N` are the ordinary stages. Assets are named by prompt hash, so a fix that changes only motion makes no image, and a changed prompt makes only that shot's images (a changed `stopmotion` pose goes through the drift gate there).
+- The shipped video is one encode, so the pictures outside the fixed shot are identical before encoding but the file is not byte for byte the same. Frames before the fixed shot are exact. Frames after it can differ by encoder noise (SSIM 0.98 or better), and a `whip` transition into the next shot shows about 0.3 s of the fixed shot's last frame.
 
 ## Test mode
 
@@ -193,3 +214,11 @@ Language stages come after every fix stage, and a language cut reads the current
 - The revision is a second cut, not a loop, so the run stays a straight list.
 - Skills live under `skills/<name>/SKILL.md` in both hosts.
 - The Claude Code manifest declares no `userConfig` keys. Those values reach only hooks, not the scripts a skill runs, so a key saved there would look set and not work. Both hosts use `scripts/setup-key.mjs`, which the user runs in a terminal.
+- A script line has no shot field. The direction stage assigns lines to shots.
+- The voice folder also holds `voice.json` (per line: recogniser score, missed words, words a second) and `lines/`, a cache of one clip per line named by a hash of its text and delivery. Lines missing from the cache are spoken in one request and cut apart at the pauses, because the free Gemini tier allows 10 requests a day for each model. A model out of quota hands over to the next one.
+- `scripts/gates/facts.mjs` also checks the shape of `script.json`: 8 to 16 lines, at most 22 words in a line, no characters a voice reads badly, a delivery note on every line, a spoken length within 15 percent of `brief.seconds`, and a last line that echoes the first.
+- The script and voice tests live in `test/script/`, not beside the gate.
+- Hindi and Gujarati voice is `scripts/voice/sarvam.mjs`, which fills the same `keyOf`, `speak`, and `transcribe` interface as Gemini and reads the language from the script of the text. Sarvam's REST speech to text takes 30 seconds at most and times a phrase, not a word. So `scripts/voice/align.mjs` cuts the voice track at pauses into pieces under 24 seconds, sends each piece, and spreads the words of every phrase over the speech inside it. The voice stage's `alignScript` then pairs those words with the script and snaps their edges to the audio.
+- Noto Sans Devanagari and Noto Sans Gujarati ship in `templates/fonts/` as variable woff2 subsets, and `scripts/scene/fonts.mjs` loads them by file name.
+- `translate:L` writes `cuts/L/script.json` from `script.json` with one task (`templates/briefs/translate.md`). Its gate keeps the line ids, `factIds`, and `delivery` notes of the English script, wants the text in the language's script, and runs the fact gate for that language. Numbers are digits, and the gate reads lakh and crore words and the hedge words of Hindi and Gujarati. `factory.mjs lang <run> hi|gu` only queues the language, and says so when it is queued already.
+- Labels and marks on screen belong to the shots, which a language cut shares with the English cut, so they stay in English. Only the voice and the captions change.

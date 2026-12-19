@@ -1,0 +1,672 @@
+{
+ "shots": [
+  {
+   "id": "s01",
+   "lines": [
+    "l1"
+   ],
+   "technique": "stopmotion",
+   "direction": {
+    "movement": "A ball of dough is rolled wider and wider until it tears.",
+    "light": "One low lamp from the left.",
+    "camera": "Creeps in as the dough thins, jolts on the tear, then eases back to show both halves.",
+    "sound": "Scratches of the belan, a rip and a thump on the tear."
+   },
+   "scene": "Top-down floured steel counter, hands with a belan, a dough ball in the middle.",
+   "poses": [
+    {
+     "id": "p01",
+     "prompt": "the dough, pose 01",
+     "at": {
+      "line": "l1",
+      "word": 0,
+      "offset": -0.05
+     }
+    },
+    {
+     "id": "p02",
+     "prompt": "the dough, pose 02",
+     "at": {
+      "line": "l1",
+      "word": 0,
+      "offset": 0.2
+     }
+    },
+    {
+     "id": "p03",
+     "prompt": "the dough, pose 03",
+     "at": {
+      "line": "l1",
+      "word": 1,
+      "offset": 0.15
+     }
+    },
+    {
+     "id": "p04",
+     "prompt": "the dough, pose 04",
+     "at": {
+      "line": "l1",
+      "word": 2,
+      "offset": 0.2
+     }
+    },
+    {
+     "id": "p05",
+     "prompt": "the dough, pose 05",
+     "at": {
+      "line": "l1",
+      "word": 3,
+      "offset": 0.1
+     }
+    },
+    {
+     "id": "p06",
+     "prompt": "the dough, pose 06",
+     "at": {
+      "line": "l1",
+      "word": 3,
+      "offset": 0.35
+     }
+    },
+    {
+     "id": "p07",
+     "prompt": "the dough, pose 07",
+     "at": {
+      "line": "l1",
+      "word": 3,
+      "offset": 0.6
+     }
+    },
+    {
+     "id": "p08",
+     "prompt": "the dough, pose 08",
+     "at": {
+      "line": "l1",
+      "word": 3,
+      "offset": 0.85
+     }
+    },
+    {
+     "id": "p09",
+     "prompt": "the dough, pose 09",
+     "at": {
+      "line": "l1",
+      "word": 4
+     }
+    },
+    {
+     "id": "p10",
+     "prompt": "the dough, pose 10",
+     "at": {
+      "line": "l1",
+      "word": 4,
+      "offset": 0.12
+     }
+    },
+    {
+     "id": "p12",
+     "prompt": "the dough, pose 12",
+     "at": {
+      "line": "l1",
+      "word": 6,
+      "offset": 0.2
+     }
+    }
+   ],
+   "camera": [
+    {
+     "at": {
+      "line": "l1",
+      "word": 0,
+      "offset": -0.05
+     },
+     "dur": 1.95,
+     "zoom": 1.07,
+     "fx": 540,
+     "fy": 880,
+     "ease": "sine.in"
+    },
+    {
+     "at": {
+      "line": "l1",
+      "word": 5,
+      "offset": 0.15
+     },
+     "dur": 1.5,
+     "zoom": 1.01,
+     "fx": 540,
+     "fy": 900,
+     "ease": "sine.out"
+    }
+   ],
+   "lights": [],
+   "particles": [
+    {
+     "type": "puff",
+     "at": {
+      "line": "l1",
+      "word": 4,
+      "offset": 0.03
+     },
+     "dur": 1.7,
+     "x": 520,
+     "y": 930,
+     "count": 70,
+     "color": "#f6e2b8"
+    },
+    {
+     "type": "dust",
+     "at": {
+      "line": "l1",
+      "word": 0
+     },
+     "dur": 4.2,
+     "x": 240,
+     "y": 520,
+     "count": 26,
+     "color": "#ffd98a"
+    }
+   ],
+   "labels": [
+    {
+     "id": "t1",
+     "style": "title",
+     "text": "Your vote,",
+     "x": 80,
+     "y": 130,
+     "w": 920,
+     "at": {
+      "line": "l1",
+      "word": 2
+     },
+     "dur": 4
+    },
+    {
+     "id": "t2",
+     "style": "title",
+     "text": "if you live in *Bihar.*",
+     "x": 80,
+     "y": 272,
+     "w": 920,
+     "at": {
+      "line": "l1",
+      "word": 7
+     },
+     "dur": 4
+    }
+   ],
+   "sfx": [
+    {
+     "name": "rustle",
+     "at": {
+      "line": "l1",
+      "word": 0
+     },
+     "gain": 0.8
+    },
+    {
+     "name": "scratch",
+     "at": {
+      "line": "l1",
+      "word": 2
+     },
+     "gain": 0.9
+    },
+    {
+     "name": "scratch",
+     "at": {
+      "line": "l1",
+      "word": 3,
+      "offset": 0.35
+     },
+     "gain": 1
+    },
+    {
+     "name": "rip",
+     "at": {
+      "line": "l1",
+      "word": 4,
+      "offset": -0.02
+     },
+     "gain": 1.1
+    },
+    {
+     "name": "thump",
+     "at": {
+      "line": "l1",
+      "word": 4,
+      "offset": 0.03
+     },
+     "gain": 0.9
+    }
+   ],
+   "shake": [
+    {
+     "at": {
+      "line": "l1",
+      "word": 4,
+      "offset": 0.03
+     },
+     "strength": 1
+    }
+   ],
+   "transition": "cut"
+  },
+  {
+   "id": "s02",
+   "lines": [
+    "l2",
+    "l3",
+    "l4"
+   ],
+   "technique": "layers",
+   "key": "green",
+   "direction": {
+    "movement": "Two hands lift two rotlis. One trembles, one does not.",
+    "light": "Dark kitchen. The bulb clicks on after the word light and shines through the thin one only.",
+    "camera": "Pushes to Bihar while its number lands, then slides to Kerala.",
+    "sound": "Rustle, click, hum, then nothing."
+   },
+   "scene": "A dark kitchen at 5 a.m. with two hands holding two rotlis up to a bulb.",
+   "layers": [
+    {
+     "id": "thin",
+     "isolate": "the left hand and the thin rotli",
+     "depth": 0.6,
+     "enter": {
+      "type": "rise",
+      "at": {
+       "line": "l2",
+       "word": 0,
+       "offset": 0.06
+      },
+      "dur": 1
+     },
+     "idle": "tremble",
+     "moves": []
+    },
+    {
+     "id": "thick",
+     "isolate": "the right hand and the thick rotli",
+     "depth": 0.45,
+     "enter": {
+      "type": "rise",
+      "at": {
+       "line": "l2",
+       "word": 1
+      },
+      "dur": 1
+     },
+     "idle": "none",
+     "moves": []
+    }
+   ],
+   "camera": [
+    {
+     "at": {
+      "line": "l3",
+      "word": 0,
+      "offset": 0.1
+     },
+     "dur": 4.6,
+     "zoom": 1.2,
+     "fx": 300,
+     "fy": 1090,
+     "ease": "sine.inOut"
+    },
+    {
+     "at": {
+      "line": "l4",
+      "word": 0,
+      "offset": -0.05
+     },
+     "dur": 1.1,
+     "zoom": 1.18,
+     "fx": 800,
+     "fy": 1090,
+     "ease": "power3.inOut"
+    },
+    {
+     "at": {
+      "line": "l4",
+      "word": 2
+     },
+     "dur": 1.4,
+     "zoom": 1.1,
+     "fx": 540,
+     "fy": 1080,
+     "ease": "sine.inOut"
+    }
+   ],
+   "lights": [
+    {
+     "type": "dark",
+     "at": {
+      "line": "l2",
+      "word": 0,
+      "offset": -0.04
+     },
+     "dur": 0,
+     "to": 0.8
+    },
+    {
+     "type": "flicker",
+     "at": {
+      "line": "l2",
+      "word": 6,
+      "offset": 0.35
+     },
+     "dur": 0.3,
+     "x": 262,
+     "y": 800,
+     "r": 860,
+     "color": "#ffbe5c",
+     "to": 0.62
+    },
+    {
+     "type": "glow",
+     "at": {
+      "line": "l2",
+      "word": 6,
+      "offset": 0.42
+     },
+     "dur": 0.5,
+     "x": 262,
+     "y": 790,
+     "r": 330,
+     "color": "#ffb444",
+     "to": 0.95,
+     "layer": "thin"
+    },
+    {
+     "type": "dark",
+     "at": {
+      "line": "l2",
+      "word": 6,
+      "offset": 0.42
+     },
+     "dur": 0.5,
+     "to": 0.3,
+     "layer": "thick"
+    }
+   ],
+   "particles": [
+    {
+     "type": "dust",
+     "at": {
+      "line": "l2",
+      "word": 6,
+      "offset": 0.5
+     },
+     "dur": 9,
+     "x": 290,
+     "y": 700,
+     "count": 60,
+     "color": "#ffe2a0"
+    }
+   ],
+   "labels": [
+    {
+     "id": "bihar",
+     "style": "tag",
+     "kicker": "Bihar",
+     "text": "22 lakh",
+     "sub": "people per MP",
+     "x": 70,
+     "y": 1096,
+     "w": 430,
+     "at": {
+      "line": "l3",
+      "word": 7,
+      "offset": 0.3
+     },
+     "dur": 8,
+     "countFrom": 0,
+     "factIds": [
+      "F1"
+     ]
+    },
+    {
+     "id": "kerala",
+     "style": "tag",
+     "kicker": "Kerala",
+     "text": "12 lakh",
+     "sub": "people per MP",
+     "x": 580,
+     "y": 1096,
+     "w": 430,
+     "at": {
+      "line": "l4",
+      "word": 1,
+      "offset": 0.05
+     },
+     "dur": 5,
+     "countFrom": 0,
+     "factIds": [
+      "F2"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "rustle",
+     "at": {
+      "line": "l2",
+      "word": 0,
+      "offset": 0.1
+     },
+     "gain": 1
+    },
+    {
+     "name": "swish",
+     "at": {
+      "line": "l2",
+      "word": 1
+     },
+     "gain": 0.8
+    },
+    {
+     "name": "click",
+     "at": {
+      "line": "l2",
+      "word": 6,
+      "offset": 0.35
+     },
+     "gain": 1.1
+    },
+    {
+     "name": "hum",
+     "at": {
+      "line": "l2",
+      "word": 6,
+      "offset": 0.5
+     },
+     "gain": 0.8
+    },
+    {
+     "name": "swish",
+     "at": {
+      "line": "l3",
+      "word": 7,
+      "offset": 0.28
+     },
+     "gain": 0.9
+    },
+    {
+     "name": "hush",
+     "at": {
+      "line": "l3",
+      "word": 10,
+      "offset": 0.6
+     },
+     "gain": 1
+    },
+    {
+     "name": "whoosh",
+     "at": {
+      "line": "l4",
+      "word": 0,
+      "offset": -0.1
+     },
+     "gain": 0.7
+    },
+    {
+     "name": "drop",
+     "at": {
+      "line": "l4",
+      "word": 1,
+      "offset": 0.12
+     },
+     "gain": 0.7
+    }
+   ],
+   "shake": [],
+   "transition": "cut"
+  },
+  {
+   "id": "s03",
+   "lines": [
+    "l5"
+   ],
+   "technique": "data",
+   "key": "green",
+   "direction": {
+    "movement": "Each lakh of people drops onto a sheet of paper as one small rotli.",
+    "light": "The kitchen falls back into the dark.",
+    "camera": "A slow lean towards the counter.",
+    "sound": "Ticks as the pieces land, a stamp on the last word."
+   },
+   "scene": "The empty dark kitchen.",
+   "layers": [],
+   "camera": [
+    {
+     "at": {
+      "line": "l5",
+      "word": 0
+     },
+     "dur": 5,
+     "zoom": 1.12,
+     "fx": 540,
+     "fy": 1000,
+     "ease": "sine.inOut"
+    }
+   ],
+   "lights": [
+    {
+     "type": "dark",
+     "at": {
+      "line": "l5",
+      "word": 0,
+      "offset": -0.02
+     },
+     "dur": 0,
+     "to": 0.45
+    }
+   ],
+   "particles": [],
+   "marks": [
+    {
+     "id": "m1",
+     "type": "units",
+     "x": 130,
+     "y": 330,
+     "w": 820,
+     "h": 800,
+     "at": {
+      "line": "l5",
+      "word": 0,
+      "offset": 0.4
+     },
+     "dur": 2.9,
+     "per": 1,
+     "unit": "1 lakh people",
+     "items": [
+      {
+       "name": "Kerala",
+       "value": 12,
+       "text": "12 lakh",
+       "factIds": [
+        "F2"
+       ]
+      },
+      {
+       "name": "Bihar",
+       "value": 22,
+       "text": "22 lakh",
+       "hero": true,
+       "factIds": [
+        "F1"
+       ]
+      }
+     ]
+    }
+   ],
+   "labels": [
+    {
+     "id": "note",
+     "style": "note",
+     "text": "*10 lakh more* behind one seat",
+     "x": 300,
+     "y": 1215,
+     "w": 640,
+     "at": {
+      "line": "l5",
+      "word": 11
+     },
+     "dur": 3,
+     "factIds": [
+      "F1",
+      "F2"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "swish",
+     "at": {
+      "line": "l5",
+      "word": 0,
+      "offset": 0.1
+     },
+     "gain": 1
+    },
+    {
+     "name": "rustle",
+     "at": {
+      "line": "l5",
+      "word": 1
+     },
+     "gain": 0.8
+    },
+    {
+     "name": "rustle",
+     "at": {
+      "line": "l5",
+      "word": 6
+     },
+     "gain": 0.9
+    },
+    {
+     "name": "stamp",
+     "at": {
+      "line": "l5",
+      "word": 11,
+      "offset": 0.06
+     },
+     "gain": 0.8
+    }
+   ],
+   "shake": [
+    {
+     "at": {
+      "line": "l5",
+      "word": 11,
+      "offset": 0.08
+     },
+     "strength": 0.4
+    }
+   ],
+   "transition": "whip"
+  }
+ ]
+}
