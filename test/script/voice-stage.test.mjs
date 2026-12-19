@@ -91,11 +91,18 @@ test('editing one line makes only that line again', async () => {
   assert.ok(readdirSync(join(dir, '.stale')).length > 0, 'the old voice went to .stale');
 });
 
-test('a voice that lasts far from the brief fails with the lengths', async () => {
-  const dir = newRun({ 'brief.json': { ...fixture.brief(), seconds: 60 } });
+test('the brief seconds is only a guide: a voice far from it still passes', async () => {
+  const dir = newRun({ 'brief.json': { ...fixture.brief(), seconds: 120 } });
+  assert.equal((await go(dir)).status, 'done');
+});
+
+test('a voice shorter than 25 s fails with the bounds', async () => {
+  const script = clone(fixture.script());
+  script.lines = script.lines.slice(0, 3);
+  const dir = newRun({ 'script.json': script });
   const r = await go(dir);
   assert.equal(r.status, 'failed');
-  assert.match(r.errors.join(' '), /the voice lasts \d+(\.\d+)? s, the brief wants 60 s/);
+  assert.match(r.errors.join(' '), /the voice lasts \d+(\.\d+)? s, a video needs 25 to 120 s/);
 });
 
 test('a language the voice cannot speak fails with a plain reason, outside test mode', async () => {

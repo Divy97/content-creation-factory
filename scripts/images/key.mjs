@@ -3,14 +3,15 @@
 // distance to one exact colour. Yellow, cream, white and brown have no chroma towards green
 // or magenta, so warm glows and translucent tissue stay opaque. Only pixels that lean to the
 // key lose alpha, and edge pixels are unmixed from the key colour and despilled.
-import { decode, encode } from './pixels.mjs';
+import { blur, decode, dilate, encode } from './pixels.mjs';
 
 export const KEYS = {
   green: { hex: '#00FF00', rgb: [0, 255, 0], name: 'pure green' },
   magenta: { hex: '#FF00FF', rgb: [255, 0, 255], name: 'pure magenta' },
 };
 
-export const KEY_VERSION = 2;
+// 3: a layer is the keyframe's own pixels under the model's keyed mask (see maskLayerFile).
+export const KEY_VERSION = 3;
 
 // Chroma towards the key and the brightness of the key channels.
 const chroma = {
@@ -117,9 +118,36 @@ function dropSpecks(alpha, w, h) {
   }
 }
 
-export async function keyFile(input, output, which = 'green') {
-  const img = await decode(input);
+// The model redraws a layer, so its pixels never line up with the keyframe. Only its silhouette is used.
+// Sizes are for a 1080 px wide frame: the grow covers a redraw that sits a few px off, the feather hides the edge.
+export const MASK = { threshold: 128, grow: 3, feather: 1 };
+
+/** Keyed rgba -> alpha bytes: thresholded, grown, then feathered. */
+export function layerAlpha({ w, h, data }, opts = MASK) {
+  const hard = new Uint8Array(w * h);
+  for (let p = 0; p < w * h; p++) hard[p] = data[p * 4 + 3] >= opts.threshold ? 1 : 0;
+  const grown = dilate(hard, w, h, Math.max(1, Math.round((opts.grow * w) / 1080)));
+  const soft = blur(Float32Array.from(grown), w, h, opts.feather);
+  return Uint8Array.from(soft, (v) => Math.round(v * 255));
+}
+
+/** A layer cut from `keyframe` (same size as `keyed`): its pixels, the model's silhouette. */
+export function maskLayer(keyframe, keyed, opts = MASK) {
+  const alpha = layerAlpha(keyed, opts);
+  const data = Buffer.from(keyframe.data);
+  for (let p = 0; p < alpha.length; p++) data[p * 4 + 3] = alpha[p];
+  return { w: keyframe.w, h: keyframe.h, data };
+}
+
+/**
+ * Keys the model's layer at `raw`, then writes `output` made of the keyframe's pixels under that mask.
+ * Returns the model's keyed image too, which is what the key-colour residue gate judges.
+ */
+export async function maskLayerFile(raw, keyframeFile, output, which = 'green') {
+  const keyframe = await decode(keyframeFile);
+  let img = await decode(raw);
+  if (img.w !== keyframe.w || img.h !== keyframe.h) img = await decode(raw, { size: { w: keyframe.w, h: keyframe.h } });
   const keyed = keyPixels(img, which);
-  await encode(output, keyed);
-  return keyed.stats;
+  await encode(output, maskLayer(keyframe, keyed));
+  return { keyed, stats: keyed.stats };
 }

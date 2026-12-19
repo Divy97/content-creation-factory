@@ -13,14 +13,16 @@ node "<root>/scripts/factory.mjs" next <run>
 
 ## Write the script
 
-The script stage starts after the user has picked a concept. `next` prints `{ "status": "tasks", "stage": "script", ... }`. Give the one task to a fresh subagent with the words "Read <prompt> and follow it". Then call `next` again. The check in `scripts/gates/facts.mjs` runs on `script.json`:
+The script stage starts after the user has picked a concept. `next` prints `{ "status": "tasks", "stage": "script", ... }`. Give the one task to a fresh subagent with the words "Read <prompt> and follow it". Then call `next` again. If the script passes its checks, `next` hands out a second task, `listen`: a cold reader who sees only the spoken lines and writes `listen.json` (what the video says, the stake, the metaphor, what confused them, clarity 1 to 5). Give it to another fresh subagent, never the writer, and call `next` again. The script fails if the reader's clarity is under 4, the stake or metaphor is "unclear", or any line is listed as confusing, and the writer gets the reader's words as reasons. The check in `scripts/gates/facts.mjs` runs on `script.json`:
 
 - Every number and named claim in a line must be in a fact the line lists in `factIds`.
 - Every must-say fact from `brief.json` must be in a line, with its number.
 - A medium confidence fact is attributed or hedged ("about", "roughly", who says it).
-- 8 to 16 lines, no more than 22 words in a line, and a spoken length within 10 percent of `brief.seconds`.
+- 8 to 36 lines, no more than 22 words in a line, and a spoken length of 25 to 120 s. `brief.seconds` is only a guide.
 - No dashes, ellipses, brackets, or emoji in the text.
-- The last line shares a word with the first.
+- Line 1 has at most 10 words. The last line is the call to action: it says "follow" and "share" and cites no fact.
+- At most 3 spoken numbers in all, or only the must-say numbers when those are more.
+- No content word repeats across two neighbouring lines.
 
 When the check fails, `next` hands the same task back with the reasons added, up to three times. Do not write `script.json` yourself unless the user asks. If it fails for good, show the user the reasons and ask which line to change.
 

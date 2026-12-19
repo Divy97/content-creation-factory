@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { before, test } from "node:test";
 import { cut } from "../../scripts/run/cuts.mjs";
@@ -126,6 +127,9 @@ test("direction, critique and revise gate their files and merge the two critics"
   const run = await miniRun();
   run.write("cuts/draft/sheet.jpg", "x");
   run.write("cuts/draft/frames/s01.jpg", "x");
+  // The critics also get motion sheets cut from the draft video, so the video has to be a real one.
+  const made = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=270x480:rate=10:duration=3", "-pix_fmt", "yuv420p", run.path("cuts/draft/video.mp4")], { encoding: "utf8" });
+  assert.equal(made.status, 0, made.stderr);
   const ids = ["direction", "critique", "revise"];
   const stages = stagesOf(ids.map((i) => (i === "revise" ? "revise:final" : i)));
 
@@ -139,7 +143,10 @@ test("direction, critique and revise gate their files and merge the two critics"
   const eyes = readFileSync(first.tasks[0].prompt, "utf8");
   assert.ok(eyes.includes(run.path("cuts/draft/sheet.jpg")) && eyes.includes(run.path("critique/eyes.json")), "the brief carries absolute paths");
   assert.ok(!/\{\{\w+\}\}/.test(eyes));
-  assert.ok(!readFileSync(first.tasks[1].prompt, "utf8").includes("sheet.jpg"), "the sound critic never sees the pictures");
+  assert.ok(eyes.includes(run.path("cuts/draft/motion/motion-1.jpg")) && eyes.includes(run.path("cuts/draft/motion/motion.txt")), "the picture critic gets the motion sheets and the time map");
+  const ears = readFileSync(first.tasks[1].prompt, "utf8");
+  assert.ok(!ears.includes("sheet.jpg") && !ears.includes(run.path("cuts/draft/frames")), "the sound critic gets no stills");
+  assert.ok(ears.includes(run.path("cuts/draft/motion/motion-1.jpg")) && ears.includes(run.path("cuts/draft/motion/motion.txt")), "both critics get the motion sheets and the time map");
 
   const note = (shot) => ({ shot, problem: "The frame reads as a slide.", change: "Add a camera push to 1.3 and a glow at the word." });
   run.write("critique/eyes.json", { notes: [note("s01"), note("s02")] });

@@ -1,0 +1,326 @@
+{
+ "shots": [
+  {
+   "id": "s01",
+   "lines": [
+    "l1"
+   ],
+   "technique": "layers",
+   "transition": "cut",
+   "labels": [
+    {
+     "id": "passed",
+     "style": "title",
+     "text": "ALREADY PASSED",
+     "x": 80,
+     "y": 130,
+     "w": 920,
+     "at": {
+      "line": "l1",
+      "word": 3
+     },
+     "dur": 3.4
+    },
+    {
+     "id": "score",
+     "style": "number",
+     "kicker": "RAJYA SABHA",
+     "text": "177–65",
+     "sub": "for, against",
+     "x": 140,
+     "y": 1530,
+     "w": 800,
+     "at": {
+      "line": "l1",
+      "word": 13
+     },
+     "dur": 1.9,
+     "factIds": [
+      "F2"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s02",
+   "lines": [
+    "l2"
+   ],
+   "technique": "data",
+   "transition": "whip",
+   "labels": [
+    {
+     "id": "old",
+     "style": "tag",
+     "kicker": "OLD CEILING",
+     "text": "550 seats",
+     "x": 560,
+     "y": 1560,
+     "w": 420,
+     "at": {
+      "line": "l2",
+      "word": 6
+     },
+     "dur": 3.6,
+     "factIds": [
+      "F3"
+     ]
+    },
+    {
+     "id": "new",
+     "style": "number",
+     "kicker": "LOK SABHA CEILING",
+     "text": "850",
+     "sub": "seats, at most",
+     "x": 330,
+     "y": 900,
+     "w": 420,
+     "at": {
+      "line": "l2",
+      "word": 10
+     },
+     "dur": 2.4,
+     "countFrom": 550,
+     "factIds": [
+      "F3"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s03",
+   "lines": [
+    "l3",
+    "l4"
+   ],
+   "technique": "stopmotion",
+   "transition": "cut",
+   "labels": [
+    {
+     "id": "half",
+     "style": "number",
+     "kicker": "EVERY STATE",
+     "text": "+50%",
+     "sub": "more seats",
+     "x": 140,
+     "y": 90,
+     "w": 800,
+     "at": {
+      "line": "l3",
+      "word": 5
+     },
+     "dur": 2.8,
+     "factIds": [
+      "F4"
+     ]
+    },
+    {
+     "id": "say",
+     "style": "title",
+     "text": "More say?",
+     "x": 140,
+     "y": 1540,
+     "w": 800,
+     "at": {
+      "line": "l4",
+      "word": 2
+     },
+     "dur": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s04",
+   "lines": [
+    "l5"
+   ],
+   "technique": "layers",
+   "transition": "fade",
+   "labels": []
+  },
+  {
+   "id": "s05",
+   "lines": [
+    "l6"
+   ],
+   "technique": "layers",
+   "transition": "cut",
+   "labels": [
+    {
+     "id": "each",
+     "style": "tag",
+     "kicker": "EVERY BRANCH",
+     "text": "+50% each",
+     "x": 90,
+     "y": 200,
+     "w": 420,
+     "at": {
+      "line": "l6",
+      "word": 2
+     },
+     "dur": 2.6,
+     "factIds": [
+      "F4"
+     ]
+    },
+    {
+     "id": "same",
+     "style": "title",
+     "text": "Same share",
+     "x": 90,
+     "y": 1540,
+     "w": 900,
+     "at": {
+      "line": "l6",
+      "word": 6
+     },
+     "dur": 1.4
+    }
+   ]
+  },
+  {
+   "id": "s06",
+   "lines": [
+    "l7"
+   ],
+   "technique": "data",
+   "transition": "cut",
+   "labels": [
+    {
+     "id": "census",
+     "style": "number",
+     "kicker": "SEAT SPLIT STILL FOLLOWS",
+     "text": "1971",
+     "sub": "Census",
+     "x": 140,
+     "y": 160,
+     "w": 800,
+     "at": {
+      "line": "l7",
+      "word": 5
+     },
+     "dur": 2,
+     "factIds": [
+      "F6"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s07",
+   "lines": [
+    "l8"
+   ],
+   "technique": "stopmotion",
+   "transition": "whip",
+   "labels": [
+    {
+     "id": "lose",
+     "style": "tag",
+     "kicker": "ANALYSTS SAY",
+     "text": "Faster growers lose",
+     "x": 90,
+     "y": 200,
+     "w": 620,
+     "at": {
+      "line": "l8",
+      "word": 8
+     },
+     "dur": 1.9,
+     "factIds": [
+      "F12"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s08",
+   "lines": [
+    "l9"
+   ],
+   "technique": "data",
+   "transition": "cut",
+   "labels": [
+    {
+     "id": "permp",
+     "style": "title",
+     "text": "People per MP",
+     "x": 90,
+     "y": 60,
+     "w": 900,
+     "at": {
+      "line": "l9",
+      "word": 3
+     },
+     "dur": 3.6
+    }
+   ]
+  },
+  {
+   "id": "s09",
+   "lines": [
+    "l10"
+   ],
+   "technique": "layers",
+   "transition": "fade",
+   "labels": [
+    {
+     "id": "until",
+     "style": "number",
+     "kicker": "SHARES FROZEN UNTIL",
+     "text": "2051",
+     "x": 140,
+     "y": 180,
+     "w": 800,
+     "at": {
+      "line": "l10",
+      "word": 2
+     },
+     "dur": 2.4,
+     "factIds": [
+      "F5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "s10",
+   "lines": [
+    "l11"
+   ],
+   "technique": "layers",
+   "transition": "fade",
+   "labels": [
+    {
+     "id": "close",
+     "style": "title",
+     "text": "Bigger frame. Same picture.",
+     "x": 70,
+     "y": 120,
+     "w": 940,
+     "at": {
+      "line": "l11",
+      "word": 0
+     },
+     "dur": 4.4
+    },
+    {
+     "id": "tag",
+     "style": "tag",
+     "text": "Till 2051",
+     "x": 600,
+     "y": 870,
+     "w": 360,
+     "at": {
+      "line": "l11",
+      "word": 11
+     },
+     "dur": 1.6,
+     "factIds": [
+      "F5"
+     ]
+    }
+   ]
+  }
+ ]
+}

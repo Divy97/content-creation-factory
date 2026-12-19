@@ -3,6 +3,9 @@ import { decode } from '../images/pixels.mjs';
 
 const STILL_KEY = { green: (r, g, b) => g - Math.max(r, b) > 48, magenta: (r, g, b) => Math.min(r, b) - g > 48 };
 export const KEY_LIMITS = { residue: 0.005, minOpaque: 0.001, maxOpaque: 0.9 };
+// A finished layer carries the keyframe's own pixels, so a green or magenta in them is real content.
+// Residue is judged on the model's keyed output (see makeLayer), and the finished file only for empty or full.
+export const LAYER_LIMITS = { ...KEY_LIMITS, residue: 1 };
 
 export function keyedReasons({ w, h, data }, which = 'green', limits = KEY_LIMITS) {
   const still = STILL_KEY[which];

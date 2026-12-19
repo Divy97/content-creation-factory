@@ -60,7 +60,7 @@ It is a JSON array of exactly 5 objects, with these keys and no others, all text
 - `proposition`: what the viewer leaves with, 15 words or fewer
 - `world`: one sentence, the single world the whole video lives in
 - `device`: the device in use and what on screen stands for what. Say how the object changes.
-- `hook`: the first 2 s, readable with sound off
+- `hook`: the first 3 s, readable with sound off. It puts a stake or a sharp question to the viewer (their vote, money, time or safety), never a news recap or a correction of the news
 - `peak`: the moment of the scale reveal or the transformation, where the mechanism shows
 - `end`: the last frame, echoing the hook
 - `factIds`: an array of ledger ids, such as ["F1","F4"]

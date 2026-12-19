@@ -5,7 +5,8 @@ import { resolveAnchor, toFraction } from "../../scripts/scene/anchors.mjs";
 import { captionGroups } from "../../scripts/scene/captions.mjs";
 import { contrast, roles } from "../../scripts/scene/palette.mjs";
 import { shapeOf } from "../../scripts/scene/media.mjs";
-import { makePlan, shotSpans } from "../../scripts/scene/timeline.mjs";
+import { makePlan, planPoses, POSE, shotSpans } from "../../scripts/scene/timeline.mjs";
+import "../../templates/engine.js";
 import { fixture } from "./helpers.mjs";
 
 const shots = fixture("shots.json").shots;
@@ -84,4 +85,71 @@ test("the cut-out reader finds the pivot where a cut-out meets the frame edge", 
   assert.equal(s.pivot.y, 1000);
   assert.equal(s.empty, false);
   assert.equal(shapeOf(new Uint8Array(w * h), w, h, 1).empty, true);
+});
+
+const poseList = (ats) => ats.map((at, i) => ({ id: `p${i + 1}`, at }));
+const STEP = POSE.hold + POSE.fade;
+
+test("poses are held and dissolve into each other, never closer than a hold plus a dissolve", () => {
+  const out = planPoses(poseList([0, 0.1, 0.2, 0.3]), { start: 0, end: 6 });
+  assert.equal(out.length, 4);
+  assert.equal(out[0].at, 0);
+  for (let i = 1; i < out.length; i++) assert.ok(out[i].at - out[i - 1].at >= STEP - 1e-9, `pose ${i} starts ${out[i].at - out[i - 1].at} s after the one before`);
+  assert.ok(6 - out.at(-1).at >= POSE.hold);
+  for (const p of out) assert.equal(p.fade, POSE.fade);
+});
+
+test("poses already spaced out keep their beats", () => {
+  const out = planPoses(poseList([0, 2, 4.5]), { start: 0, end: 7 });
+  assert.deepEqual(out.map((p) => p.at), [0, 2, 4.5]);
+});
+
+test("the first pose shows from the start of the shot", () => {
+  assert.equal(planPoses(poseList([1.5, 3]), { start: 1, end: 6 })[0].at, 1);
+});
+
+test("too many poses for the shot drop evenly spaced middle ones and keep the first and last", () => {
+  const poses = poseList([0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4]);
+  const out = planPoses(poses, { start: 0, end: 2.5 });
+  // 2.5 s holds three poses: hold 0.5 + two more at 0.8 s each = 2.1 s.
+  assert.deepEqual(out.map((p) => p.id), ["p1", "p5", "p9"]);
+  for (let i = 1; i < out.length; i++) assert.ok(out[i].at - out[i - 1].at >= STEP - 1e-9);
+  assert.ok(2.5 - out.at(-1).at >= POSE.hold - 1e-9);
+});
+
+test("a shot with room for two poses keeps the first and the last", () => {
+  assert.deepEqual(planPoses(poseList([0, 0.2, 0.4, 0.6, 0.8]), { start: 0, end: 1.4 }).map((p) => p.id), ["p1", "p5"]);
+});
+
+test("a very short shot keeps only the last pose, the one the voice lands on", () => {
+  assert.deepEqual(planPoses(poseList([0, 0.2, 0.4]), { start: 0, end: 0.6 }).map((p) => p.id), ["p3"]);
+});
+
+test("hold and dissolve can be set", () => {
+  const out = planPoses(poseList([0, 0.1, 0.2, 0.3]), { start: 0, end: 10 }, { hold: 1, fade: 0.5 });
+  assert.deepEqual(out.map((p) => p.at), [0, 1.5, 3, 4.5]);
+  assert.ok(out.every((p) => p.fade === 0.5));
+});
+
+test("the plan carries the dissolve on every pose and moves the camera of a pose shot that has none", () => {
+  const still = shots.map((x) => (x.technique === "stopmotion" ? { ...x, camera: [] } : x));
+  const plan = makePlan({ shots: still, timing });
+  const s = plan.shots.find((x) => x.technique === "stopmotion");
+  assert.ok(s.poses.length >= 2 && s.poses.every((p) => p.fade === POSE.fade));
+  for (let i = 1; i < s.poses.length; i++) assert.ok(s.poses[i].at - s.poses[i - 1].at >= STEP - 1e-9);
+  assert.equal(s.camera.length, 1);
+  assert.ok(s.camera[0].zoom > 1 && s.camera[0].at === s.start && s.camera[0].dur === s.end - s.start);
+  const directed = makePlan({ shots, timing }).shots.find((x) => x.technique === "stopmotion");
+  assert.equal(directed.camera.length, shots.find((x) => x.technique === "stopmotion").camera.length);
+});
+
+test("the engine dissolves a pose in over the one before and drops it once it is solid", () => {
+  const poses = [{ at: 0, fade: 0.3 }, { at: 2, fade: 0.3 }, { at: 4, fade: 0.3 }];
+  const mix = (t) => globalThis.Factory.poseMix(poses, t).map((v) => +v.toFixed(3));
+  assert.deepEqual(mix(1), [1, 0, 0]);
+  assert.deepEqual(mix(2), [1, 0, 0]);
+  assert.deepEqual(mix(2.15), [1, 0.5, 0]);
+  assert.deepEqual(mix(2.3), [0, 1, 0]);
+  assert.deepEqual(mix(4.1), [0, 1, 0.259]);
+  assert.deepEqual(mix(9), [0, 0, 1]);
 });

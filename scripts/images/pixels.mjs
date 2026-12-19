@@ -44,3 +44,37 @@ export function encode(out, { w, h, data }) {
 export async function toPng(input, out) {
   await run('ffmpeg', ['-v', 'error', '-y', '-i', input, '-frames:v', '1', out]);
 }
+
+/** Grows a 0/1 mask by `r` px in every direction (square window, two passes). Returns a new Uint8Array. */
+export function dilate(mask, w, h, r) {
+  const pass = (src, len, count, stride, step) => {
+    const out = new Uint8Array(src.length);
+    for (let line = 0; line < count; line++) {
+      const base = line * stride;
+      for (let i = 0; i < len; i++) {
+        let hit = 0;
+        for (let k = Math.max(0, i - r); k <= Math.min(len - 1, i + r) && !hit; k++) hit = src[base + k * step];
+        out[base + i * step] = hit;
+      }
+    }
+    return out;
+  };
+  return pass(pass(mask, w, h, w, 1), h, w, 1, w);
+}
+
+/** Box blur of a float mask with radius `r` (window 2r+1), edges clamped. Returns a new Float32Array. */
+export function blur(mask, w, h, r) {
+  const pass = (src, len, count, stride, step) => {
+    const out = new Float32Array(src.length);
+    for (let line = 0; line < count; line++) {
+      const base = line * stride;
+      for (let i = 0; i < len; i++) {
+        let sum = 0;
+        for (let k = -r; k <= r; k++) sum += src[base + Math.min(len - 1, Math.max(0, i + k)) * step];
+        out[base + i * step] = sum / (2 * r + 1);
+      }
+    }
+    return out;
+  };
+  return pass(pass(mask, w, h, w, 1), h, w, 1, w);
+}

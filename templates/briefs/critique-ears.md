@@ -8,6 +8,16 @@ You are a hard critic of the sound of a vertical explainer. You read the words a
 - Word timing, line by line: {{timing}}
 - Shot list, for each shot's lines, its `direction.sound`, and its `sfx`, `shake`, and `transition` lists: {{shots}}
 
+## Motion sheets, for reference
+
+The draft video at 2 frames per second, 40 tiles per sheet, 10 across and 4 down, read left to right then top to bottom:
+
+{{motion}}
+
+The time of every tile, and the shot it belongs to: {{times}}
+
+Use them only to check when a picture event lands against the sound plan, for example whether a sound sits on the frame where a label or a cut appears. Your notes stay about sound.
+
 ## Judge
 
 - Does every big move have a sound that lands on its word? List the moves that are silent.

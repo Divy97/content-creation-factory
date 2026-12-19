@@ -3,6 +3,7 @@
 // lines/ beside them caches one clip per line, so a rerun speaks only the lines whose text or delivery changed.
 // Lines that are missing from the cache are recorded together in one request, then cut apart (voice/take.mjs).
 import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { LENGTH } from '../gates/facts.mjs';
 import { timing as validateTiming } from '../run/validate.mjs';
 import { readClip, writeClip } from '../voice/cache.mjs';
 import * as fake from '../voice/fake.mjs';
@@ -13,7 +14,7 @@ import { MATCH_MIN, alignScript, tokensOf, transcribe } from '../voice/timing.mj
 
 const WPS = { min: 1.8, max: 3.6 };
 const TAKES = 2;
-const DURATION_SLACK = 0.25;
+const DURATION_SLACK = 0.1;
 const round = (n, d = 3) => Math.round(n * 10 ** d) / 10 ** d;
 
 // One missed word is the recogniser's slip as often as the voice's, and on a short line it is more than 15 percent.
@@ -124,9 +125,9 @@ export default (cut) => ({
     for (const l of report.lines) {
       if (isWeak({ match: l.asr, missed: l.missed })) reasons.push(`${l.id}: the recogniser heard ${Math.round(l.asr * 100)}% of its words, ${Math.round(MATCH_MIN * 100)}% is the minimum. Change the line text and run again`);
     }
-    const brief = run.json('brief.json');
-    if (cut.lang === brief.lang && Math.abs(timing.seconds - brief.seconds) > brief.seconds * DURATION_SLACK) {
-      reasons.push(`the voice lasts ${timing.seconds} s, the brief wants ${brief.seconds} s. Edit script.json to fit`);
+    // brief.seconds is only a guide. The voice may differ from the estimate the script gate used, so the bounds get some slack.
+    if (timing.seconds < LENGTH.min * (1 - DURATION_SLACK) || timing.seconds > LENGTH.max * (1 + DURATION_SLACK)) {
+      reasons.push(`the voice lasts ${timing.seconds} s, a video needs ${LENGTH.min} to ${LENGTH.max} s. Edit script.json to fit`);
     }
     return reasons;
   },

@@ -40,7 +40,10 @@ test('the plan has one keyframe per shot, a plate and layers, poses, and a bare 
 test('a layer job needs its keyframe first and every prompt forbids text', () => {
   const jobs = planAssets([SHOTS.shots[0]], { style: 'linocut', palette: [] }, 'ref');
   const kf = jobs.find((j) => j.kind === 'keyframe');
-  for (const j of jobs.filter((x) => x.kind !== 'keyframe')) assert.deepEqual(j.deps, [kf.id]);
+  const layers = jobs.filter((x) => x.kind === 'layer');
+  for (const j of jobs.filter((x) => x.kind === 'layer')) assert.deepEqual(j.deps, [kf.id]);
+  // The plate is judged against the layers' silhouettes, so it waits for them too.
+  assert.deepEqual(jobs.find((x) => x.kind === 'plate').deps, [kf.id, ...layers.map((l) => l.id)]);
   for (const j of jobs) assert.match(j.prompt, /NO text/);
 });
 

@@ -490,8 +490,8 @@
       },
       enter(tl, n, label, at) {
         tl.fromTo(n.swing.previousSibling, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "sine.out" }, at);
-        tl.fromTo(n.spans, { opacity: 0, y: 46, rotation: 3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.42, ease: "back.out(1.7)", stagger: 0.07 }, at);
-        if (n.sub) tl.fromTo(n.sub, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, at + 0.12 + n.spans.length * 0.07);
+        tl.fromTo(n.spans, { opacity: 0, y: 46, rotation: 3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.42, ease: "back.out(1.7)" }, at);
+        if (n.sub) tl.fromTo(n.sub, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, at + 0.12);
       },
       exit: { y: -26, opacity: 0, ease: "power2.in" },
     },
@@ -646,32 +646,34 @@
     if (src) picture(src, scene.ground);
     else scene.ground.classList.add("board", "full");
   };
+  // How strongly each pose shows at t. A pose dissolves in over its fade on top of the one before, which is
+  // solid by then, so at most two are visible and only the newest is partly see-through.
+  function poseMix(poses, t) {
+    let now = 0;
+    while (now + 1 < poses.length && t >= poses[now + 1].at) now++;
+    const into = now && poses[now].fade > 0 ? smooth((t - poses[now].at) / poses[now].fade) : 1;
+    return poses.map((_, i) => (i === now ? into : i === now - 1 && into < 1 ? 1 : 0));
+  }
   const techniques = {
     layers: still,
     data: still,
-    // Poses snap on their beat and sit a hair off, like paper nudged by hand under a camera.
+    // Poses dissolve into each other on their beat, each sitting a hair off, like paper nudged by hand under a camera.
+    // The offset is fixed per pose: a nudge that keeps changing while a pose is held reads as jitter.
     stopmotion(shot, scene) {
-      const frames = shot.poses.map((pose) => {
-        const box = el("div", "node", scene.ground, { visibility: "hidden" });
+      const frames = shot.poses.map((pose, i) => {
+        const box = el("div", "node", scene.ground, { visibility: "hidden", opacity: 0 });
         picture(pose.src, box);
-        const shade = el("div", "light", box, { background: "var(--night)" });
-        return { at: pose.at, box, shade };
+        const seed = shot.seed + i * 31;
+        const s = 1.018;
+        put(box, noise(seed, 1) * 3.2 - (W * (s - 1)) / 2, noise(seed, 2) * 3.2 - (H * (s - 1)) / 2, s, 0);
+        box.firstChild.style.transform = `rotate(${(noise(seed, 3) * 0.16).toFixed(3)}deg)`;
+        return { at: pose.at, fade: pose.fade, box };
       });
       scene.onFrame((t) => {
-        let now = 0;
-        while (now + 1 < frames.length && t >= frames[now + 1].at) now++;
-        const held = Math.max(0, t - frames[now].at);
-        const boil = Math.floor(held / 0.34);
-        const seed = shot.seed + now * 31;
-        const small = boil ? 0.35 : 0;
-        frames.forEach((f, i) => (f.box.style.visibility = i === now ? "inherit" : "hidden"));
-        const x = noise(seed, 1) * 3.2 + small * noise(seed + boil, 4) * 2.4;
-        const y = noise(seed, 2) * 3.2 + small * noise(seed + boil, 5) * 2.4;
-        const rot = noise(seed, 3) * 0.16;
-        const s = 1.018;
-        put(frames[now].box, x - (W * (s - 1)) / 2, y - (H * (s - 1)) / 2, s, 0);
-        frames[now].box.firstChild.style.transform = `rotate(${rot.toFixed(3)}deg)`;
-        frames[now].shade.style.opacity = (0.045 * Math.abs(noise(seed + boil, 6))).toFixed(3);
+        poseMix(frames, t).forEach((a, i) => {
+          frames[i].box.style.visibility = a > 0 ? "inherit" : "hidden";
+          frames[i].box.style.opacity = a.toFixed(3);
+        });
       });
     },
   };
@@ -887,7 +889,7 @@
   }
 
   root.Factory = {
-    W, H, BASE, BLEED, BAND, rng, view, aim, cameraAt, shakeAt, countText, mount,
+    W, H, BASE, BLEED, BAND, rng, view, aim, cameraAt, shakeAt, poseMix, countText, mount,
     enters, idles, lights, particles, labels, marks, techniques, transitions,
   };
 })(globalThis);

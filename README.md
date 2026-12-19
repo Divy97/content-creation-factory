@@ -2,7 +2,7 @@
 
 # factory
 
-A plugin for Claude Code and Codex that turns a topic, a URL, or a summary into a 30 to 60 second vertical 2D explainer video. The language model runs on your own subscription. Only voice and the image fallback need API keys.
+A plugin for Claude Code and Codex that turns a topic, a URL, or a summary into a vertical 2D explainer video of 30 to 120 seconds. The language model runs on your own subscription. Only voice and the image fallback need API keys.
 
 ## Install
 
