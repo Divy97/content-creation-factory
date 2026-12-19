@@ -39,23 +39,77 @@
     return { zoom, fx: clamp(key.fx ?? W / 2, ...reach(zoom, W)), fy: clamp(key.fy ?? H / 2, ...reach(zoom, H)) };
   }
 
-  function cameraAt(keys, t, ease, until) {
-    let from = REST;
-    let last = -Infinity;
-    for (let i = 0; i < keys.length; i++) {
-      const key = keys[i];
-      if (t < key.at) break;
-      const now = i + 1 < keys.length ? Math.min(t, keys[i + 1].at) : t;
-      const to = aim(key);
-      const p = key.dur > 0 ? clamp((now - key.at) / key.dur, 0, 1) : 1;
-      const e = ease(key.ease || "sine.inOut")(p);
-      from = { zoom: Math.exp(mix(Math.log(from.zoom), Math.log(to.zoom), e)), fx: mix(from.fx, to.fx, e), fy: mix(from.fy, to.fy, e) };
-      last = key.at + key.dur;
+  const LEAD = 0.25; // a fade or a whip shows a shot this long before its start and after its end
+  const SNAP = 0.8; // a shorter move is a hit on a word and keeps its own timing
+  const ACCENT = 1.2; // how much faster a move runs inside the window the director gave it
+  const PACE = 0.014; // the least a camera travels per second, as a share of the frame
+
+  // Progress 0 to 1 over [from, to], never standing still, fastest in the middle of [at, at + dur].
+  // Ends that meet another move of the same shot ramp, so one move melts into the next.
+  function glide(from, to, at, dur, soft) {
+    const n = Math.max(2, Math.ceil((to - from) * 60));
+    const step = (to - from) / n;
+    const sum = [0];
+    for (let i = 0; i < n; i++) {
+      const t = from + (i + 0.5) * step;
+      const p = (t - at) / dur;
+      let speed = 0.7 + (p > 0 && p < 1 ? ACCENT * Math.sin(Math.PI * p) ** 2 : 0);
+      if (soft.start) speed *= smooth((t - from) / 0.6);
+      if (soft.end) speed *= smooth((to - t) / 0.6);
+      sum.push(sum[i] + speed);
     }
-    // A finished move keeps drifting, so no frame is ever dead.
-    const idleFrom = Math.max(last, 0);
-    const drift = clamp(t - idleFrom, 0, Math.max(0, (until ?? t) - idleFrom));
-    return { zoom: from.zoom * (1 + drift * 0.006), fx: from.fx, fy: from.fy };
+    return (t) => {
+      const x = clamp((t - from) / step, 0, n);
+      const i = Math.min(n - 1, Math.floor(x));
+      return mix(sum[i], sum[i + 1], x - i) / sum[n];
+    };
+  }
+
+  /**
+   * The camera of one shot as a function of time. A camera that waits after a cut, or stops before the next one, reads
+   * as a video that hangs, so the moves are spread over the whole shot: it is under way on the first frame and
+   * still moving on the last, and swells on the word each move is tied to.
+   */
+  function cameraPath(keys, start, end, ease) {
+    const from = start - LEAD;
+    const to = end + LEAD;
+    const opens = keys.length > 0 && keys[0].dur === 0;
+    const vector = (key) => { const a = aim(key); return [Math.log(a.zoom), a.fx, a.fy]; };
+    const open = vector(opens ? keys[0] : REST);
+    const moves = keys.slice(opens ? 1 : 0);
+    const slow = moves.filter((m) => m.dur >= SNAP);
+    const middle = (m) => m.at + m.dur / 2;
+    const parts = [];
+    let was = open;
+    const travel = [0, 0, 0];
+    for (const m of moves) {
+      const target = vector(m);
+      const by = target.map((v, i) => v - was[i]);
+      was = target;
+      const i = slow.indexOf(m);
+      if (i < 0) {
+        const curve = ease(m.ease || "sine.inOut");
+        parts.push({ by, at: (t) => (m.dur > 0 ? curve(clamp((t - m.at) / m.dur, 0, 1)) : t >= m.at ? 1 : 0) });
+        continue;
+      }
+      by.forEach((v, k) => { travel[k] += v; });
+      const a = i ? middle(slow[i - 1]) : from;
+      const b = i + 1 < slow.length ? middle(slow[i + 1]) : to;
+      parts.push({ by, at: glide(a, Math.max(b, a + 0.1), m.at, m.dur, { start: i > 0, end: i + 1 < slow.length }) });
+    }
+    // A shot whose moves cover too little ground gets a slow push, or a slower pull when it is pulling back.
+    const pace = (Math.abs(travel[0]) + Math.hypot(travel[1] / W, travel[2] / H)) / (to - from);
+    const extra = Math.max(0, PACE - pace);
+    const back = travel[0] < -0.005;
+    return (time) => {
+      const t = clamp(time, from, to);
+      const at = [...open];
+      for (const part of parts) {
+        const p = part.at(t);
+        for (let k = 0; k < 3; k++) at[k] += part.by[k] * p;
+      }
+      return { zoom: Math.exp(at[0] + extra * (back ? to - t : t - from)), fx: at[1], fy: at[2] };
+    };
   }
 
   function shakeAt(hits, t) {
@@ -818,11 +872,11 @@
       }
     }
 
-    const ease = (name) => gsap.parseEase(name);
+    const camera = cameraPath(shot.camera, shot.start, shot.end, (name) => gsap.parseEase(name));
     return {
       section,
       draw(t) {
-        const cam = cameraAt(shot.camera, t, ease, shot.end);
+        const cam = camera(t);
         const shake = shakeAt(shot.shake, t);
         const v = view(cam, 0, shake);
         for (const n of [ground, behind, front]) put(n, v.x, v.y, v.scale);
@@ -889,7 +943,7 @@
   }
 
   root.Factory = {
-    W, H, BASE, BLEED, BAND, rng, view, aim, cameraAt, shakeAt, poseMix, countText, mount,
+    W, H, BASE, BLEED, BAND, rng, view, aim, cameraPath, shakeAt, poseMix, countText, mount,
     enters, idles, lights, particles, labels, marks, techniques, transitions,
   };
 })(globalThis);

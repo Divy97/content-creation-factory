@@ -63,7 +63,7 @@ Rules of the format:
    - `layers` for depth: a plate with cut-outs that enter, move, and settle in front of a camera that pushes in. Name each layer as a single extractable thing in `isolate`, and give layers different depth so they part when the camera moves.
    - `data` for a number or a comparison. Let the number arrive with a counter or a mark that builds. Never show a still table.
    Mix at least two techniques. Never use one technique for more than three shots in a row.
-4. Make the camera mean something. Push in on the thing the line names, pull back on a reveal, hold still only on the beat after a hit. Every shot has a camera move.
+4. Make the camera mean something. Push in on the thing the line names, pull back on a reveal. Every shot has a camera move. The engine spreads each move over the whole shot, so the camera is already moving on the first frame and never stops before the cut, and it swells in the `at` and `dur` window you give. So tie the window to the word that matters, and give the first key `dur` 0 for the opening frame. A move shorter than 0.8 s is a snap: it keeps its exact timing, for a hit.
 5. Light is the mood. Dim the room with `dark`, warm a point with `glow` or `spot`, use `flicker` for a lamp that is about to fail. Change the light on the turn of the story, not at random.
 6. Give every big move a sound, and put exactly one `hush` where the line lands hardest, with the big hit right after it. Match the sound to the material in your `direction.sound`.
 7. Put numbers on screen only when a fact in the ledger says them. Every label or mark item with a digit carries its `factIds`. Never invent a number, a name, or a place. At most two labels or marks on screen in one shot. Short text: 1 to 4 words.

@@ -181,7 +181,7 @@ Language stages come after every fix stage, and a language cut reads the current
 - `T` is an anchor: `{ "line": "l1", "word": 4, "offset": 0.1 }`, or `{ "line": "l1", "frac": 0.6 }`. `word` is a zero-based index into the line's words, and an anchor names a line of its own shot. The build resolves anchors against `timing.json`, so a translated cut retimes itself. For a translated cut, a word index becomes the same fraction of the line.
 - A shot runs from the start of its first line to the start of the next shot's first line. Every script line belongs to exactly one shot, in order.
 - `layers` needs 1 to 4 layers. `stopmotion` needs 5 to 12 poses. `data` needs labels and may have no layers.
-- The renderer clamps the camera, so a move can never show past the plate.
+- The renderer clamps the camera, so a move can never show past the plate. It also keeps the camera moving from the first frame of a shot to the last, through fades and whips: a move of 0.8 s or more is spread over the shot and is fastest inside its window, a shorter one is a snap that keeps its timing.
 - `marks` are charts drawn in code from the run's palette. A `data` shot still needs a label, usually a title. `sfx` names are `click tick pop thump drop stamp knock rip rustle scratch whoosh swish riser chime coin hum sizzle` and `hush`, which is silence, not a sound. A lights entry may carry `"layer": "<id>"` to light one layer only.
 - `scripts/scene/check.mjs <run> <cut>` adds the direction rules the gate enforces: no shot over 12 seconds, a change at least every 2.5 seconds, all four direction fields, a camera move and a sound in every shot, no more than three shots in a row with one technique, a fact id behind every number, and one or two `hush`.
 

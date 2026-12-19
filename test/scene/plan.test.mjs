@@ -173,3 +173,46 @@ test("the engine dissolves a pose in over the one before and drops it once it is
   assert.deepEqual(mix(4.1), [0, 1, 0.259]);
   assert.deepEqual(mix(9), [0, 0, 1]);
 });
+
+// How far the picture travels per second, in px, measured on the corners of the plate.
+function speeds(path, from, to) {
+  const { view, W, H } = globalThis.Factory;
+  const corners = (t) => { const v = view(path(t), 0); return [[v.x, v.y], [v.x + W * v.scale, v.y + H * v.scale]].flat(); };
+  const out = [];
+  for (let t = from; t < to - 1 / 30; t += 1 / 30) {
+    const [a, b] = [corners(t), corners(t + 1 / 30)];
+    out.push(Math.max(...a.map((v, i) => Math.abs(b[i] - v))) * 30);
+  }
+  return out;
+}
+const eases = () => (p) => p;
+const moves = {
+  "a push that waits for a late word": [{ at: 10, dur: 0, zoom: 1 }, { at: 12.9, dur: 1.8, zoom: 1.1, fx: 540, fy: 960 }],
+  "a move that ends early": [{ at: 10, dur: 0, zoom: 1 }, { at: 10.2, dur: 1, zoom: 1.15, fx: 380, fy: 820 }],
+  "a pull back": [{ at: 10, dur: 0, zoom: 1.3, fy: 1020 }, { at: 11, dur: 3, zoom: 1 }],
+  "two moves": [{ at: 10, dur: 0, zoom: 1 }, { at: 10.2, dur: 2, zoom: 1.1, fx: 500, fy: 860 }, { at: 13, dur: 1.6, zoom: 1.16, fx: 380, fy: 700 }],
+  "hardly any move": [{ at: 10, dur: 0, zoom: 1 }, { at: 11, dur: 2, zoom: 1.01 }],
+  "no move at all": [{ at: 10, dur: 0, zoom: 1.1 }],
+};
+for (const [name, keys] of Object.entries(moves)) {
+  test(`the camera never stalls or lurches across a shot: ${name}`, () => {
+    const v = speeds(globalThis.Factory.cameraPath(keys, 10, 15, eases), 9.8, 15.2);
+    assert.ok(Math.min(...v) > 5, `slowest ${Math.min(...v).toFixed(1)} px/s`);
+    for (let i = 1; i < v.length; i++) assert.ok(Math.abs(v[i] - v[i - 1]) < 12, `speed jumps from ${v[i - 1].toFixed(1)} to ${v[i].toFixed(1)} px/s at frame ${i}`);
+  });
+}
+
+test("a shot that fades in late in the video is already at its opening zoom", () => {
+  const path = globalThis.Factory.cameraPath([{ at: 70, dur: 0, zoom: 1 }, { at: 70, dur: 4, zoom: 1.08 }], 70, 74, eases);
+  assert.ok(path(69.78).zoom < 1.01, `zoom ${path(69.78).zoom}`);
+  assert.ok(Math.abs(path(70.01).zoom - path(69.99).zoom) < 0.002);
+  assert.ok(Math.abs(path(74.25).zoom - 1.08) < 0.001, "it arrives where the director asked");
+});
+
+test("a move is fastest inside its window, and a snap keeps its own timing", () => {
+  const { cameraPath } = globalThis.Factory;
+  const push = cameraPath([{ at: 0, dur: 0, zoom: 1 }, { at: 3, dur: 2, zoom: 1.3 }], 0, 8, eases);
+  assert.ok(push(4.5).zoom - push(3.5).zoom > 1.8 * (push(2).zoom - push(1).zoom));
+  const snap = cameraPath([{ at: 0, dur: 0, zoom: 1 }, { at: 2, dur: 0.3, zoom: 1.2 }], 0, 4, eases);
+  assert.ok(snap(1.99).zoom < 1.04 && snap(2.31).zoom > 1.2);
+});
