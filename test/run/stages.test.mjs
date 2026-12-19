@@ -30,7 +30,7 @@ test('brief gate passes the fixture and names every problem in a bad brief', asy
   const stage = briefStage();
   put(run, 'brief.json', fixture('brief.json'));
   assert.deepEqual(await stage.gate(run), []);
-  const bad = { ...JSON.parse(fixture('brief.json')), lang: 'hi', seconds: 90, proposition: 'One thing. Another thing.' };
+  const bad = { ...JSON.parse(fixture('brief.json')), lang: 'hi', seconds: 130, proposition: 'One thing. Another thing.' };
   put(run, 'brief.json', JSON.stringify(bad));
   const reasons = await stage.gate(run);
   assert.ok(reasons.some((r) => r.includes('brief.lang')));

@@ -39,6 +39,16 @@ test('word times never go backwards, across words and lines', () => {
   all.forEach((w, i) => { if (i) assert.ok(w.s >= all[i - 1].s - 1e-9); });
 });
 
+test('a recogniser that runs late does not squeeze the last words of a line', () => {
+  const text = 'It will not give you more say.';
+  const late = [['it', 0, 0.3], ['will', 0.3, 0.7], ['not', 0.7, 1.1], ['give', 1.1, 1.5], ['you', 1.5, 1.8], ['more', 1.8, 2.2], ['say', 2.2, 2.5]].map(([t, start, end]) => ({ text: t, start, end }));
+  const [a] = alignScript({ lines: [line(text, 0, 1.8)], heard: late });
+  for (const w of a.words) assert.ok(w.e - w.s >= 0.08, `"${w.w}" has ${(w.e - w.s).toFixed(3)} s`);
+  a.words.forEach((w, i) => { if (i) assert.ok(w.s >= a.words[i - 1].s); });
+  assert.equal(a.words.at(-1).e, 1.8);
+  assert.equal(a.words[1].s, 0.3, 'words before the crowded ending keep their times');
+});
+
 test('nothing heard gives words spread by length across the line', () => {
   const [a] = alignScript({ lines: [line('a bb ccc', 1, 4)], heard: [] });
   assert.equal(a.match, 0);

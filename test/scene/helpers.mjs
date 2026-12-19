@@ -62,7 +62,7 @@ export const MINI_SHOTS = {
       id: "s01", lines: ["l1"], technique: "layers",
       direction: { movement: "a hand lifts the rotli", light: "one low lamp", camera: "slow push in on the hand", sound: "a soft click on the lift" },
       scene: "a dark kitchen", key: "green",
-      layers: [{ id: "hand", isolate: "the hand", depth: 0.6, enter: { type: "rise", at: { line: "l1", word: 0 }, dur: 0.8 }, moves: [{ at: { line: "l1", word: 4 }, dur: 0.5, y: -30, scale: 1.04 }], idle: "sway" }],
+      layers: [{ id: "hand", isolate: "the hand", depth: 0.6, enter: { type: "none", at: { line: "l1", word: 0 }, dur: 0 }, moves: [{ at: { line: "l1", word: 4 }, dur: 0.5, y: -30, scale: 1.04 }], idle: "sway" }],
       camera: [{ at: { line: "l1", word: 0 }, zoom: 1.2, fx: 540, fy: 900, dur: 3, ease: "sine.inOut" }],
       lights: [{ type: "glow", at: { line: "l1", word: 5 }, dur: 0.5, x: 540, y: 800, r: 300, to: 1 }],
       labels: [{ id: "n1", style: "tag", kicker: "BIHAR", text: "22 lakh", sub: "people per MP", x: 70, y: 1000, w: 430, at: { line: "l1", word: 7 }, dur: 2, factIds: ["F1"] }],

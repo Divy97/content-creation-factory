@@ -1,0 +1,17 @@
+{
+  "title": "Does Your Vote Count Less",
+  "lines": [
+    { "id": "l1", "text": "Does your vote count less than your cousin's?", "factIds": [], "delivery": "curious, a little sharp" },
+    { "id": "l2", "text": "Here is why Parliament's five hundred forty three seats no longer match the people.", "factIds": ["F1"], "delivery": "steady, promising an answer" },
+    { "id": "l3", "text": "Picture a grandmother knitting for her grandchildren.", "factIds": [], "delivery": "warm, slower" },
+    { "id": "l4", "text": "Each child is a state, each sweater its seats, the pattern an old headcount.", "factIds": [], "delivery": "clear, one beat per part" },
+    { "id": "l5", "text": "In nineteen seventy one, India froze the count. Nobody has updated it since.", "factIds": ["F2"], "delivery": "matter of fact, then a beat" },
+    { "id": "l6", "text": "Meanwhile the south grew slowly, and the north did not.", "factIds": ["F6"], "delivery": "curious, quicker" },
+    { "id": "l7", "text": "So today, the average MP speaks for about twenty five lakh people.", "factIds": ["F5"], "delivery": "quiet, a little stunned" },
+    { "id": "l8", "text": "In plain words, a redraw by population would move seats north, say analysts.", "factIds": ["F7"], "delivery": "serious, no rush" },
+    { "id": "l9", "text": "Southern leaders say keep the freeze.", "factIds": ["F8"], "delivery": "firm, short" },
+    { "id": "l10", "text": "That deal decides whose say counts for less.", "factIds": [], "delivery": "low, final" },
+    { "id": "l11", "text": "Follow for more explainers like this, and share it with someone who votes.", "factIds": [], "delivery": "friendly, upbeat" }
+  ],
+  "caption": "Why the seat count froze in 1971, and who it affects now."
+}

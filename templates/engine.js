@@ -39,23 +39,77 @@
     return { zoom, fx: clamp(key.fx ?? W / 2, ...reach(zoom, W)), fy: clamp(key.fy ?? H / 2, ...reach(zoom, H)) };
   }
 
-  function cameraAt(keys, t, ease, until) {
-    let from = REST;
-    let last = -Infinity;
-    for (let i = 0; i < keys.length; i++) {
-      const key = keys[i];
-      if (t < key.at) break;
-      const now = i + 1 < keys.length ? Math.min(t, keys[i + 1].at) : t;
-      const to = aim(key);
-      const p = key.dur > 0 ? clamp((now - key.at) / key.dur, 0, 1) : 1;
-      const e = ease(key.ease || "sine.inOut")(p);
-      from = { zoom: Math.exp(mix(Math.log(from.zoom), Math.log(to.zoom), e)), fx: mix(from.fx, to.fx, e), fy: mix(from.fy, to.fy, e) };
-      last = key.at + key.dur;
+  const LEAD = 0.25; // a fade or a whip shows a shot this long before its start and after its end
+  const SNAP = 0.8; // a shorter move is a hit on a word and keeps its own timing
+  const ACCENT = 1.2; // how much faster a move runs inside the window the director gave it
+  const PACE = 0.014; // the least a camera travels per second, as a share of the frame
+
+  // Progress 0 to 1 over [from, to], never standing still, fastest in the middle of [at, at + dur].
+  // Ends that meet another move of the same shot ramp, so one move melts into the next.
+  function glide(from, to, at, dur, soft) {
+    const n = Math.max(2, Math.ceil((to - from) * 60));
+    const step = (to - from) / n;
+    const sum = [0];
+    for (let i = 0; i < n; i++) {
+      const t = from + (i + 0.5) * step;
+      const p = (t - at) / dur;
+      let speed = 0.7 + (p > 0 && p < 1 ? ACCENT * Math.sin(Math.PI * p) ** 2 : 0);
+      if (soft.start) speed *= smooth((t - from) / 0.6);
+      if (soft.end) speed *= smooth((to - t) / 0.6);
+      sum.push(sum[i] + speed);
     }
-    // A finished move keeps drifting, so no frame is ever dead.
-    const idleFrom = Math.max(last, 0);
-    const drift = clamp(t - idleFrom, 0, Math.max(0, (until ?? t) - idleFrom));
-    return { zoom: from.zoom * (1 + drift * 0.006), fx: from.fx, fy: from.fy };
+    return (t) => {
+      const x = clamp((t - from) / step, 0, n);
+      const i = Math.min(n - 1, Math.floor(x));
+      return mix(sum[i], sum[i + 1], x - i) / sum[n];
+    };
+  }
+
+  /**
+   * The camera of one shot as a function of time. A camera that waits after a cut, or stops before the next one, reads
+   * as a video that hangs, so the moves are spread over the whole shot: it is under way on the first frame and
+   * still moving on the last, and swells on the word each move is tied to.
+   */
+  function cameraPath(keys, start, end, ease) {
+    const from = start - LEAD;
+    const to = end + LEAD;
+    const opens = keys.length > 0 && keys[0].dur === 0;
+    const vector = (key) => { const a = aim(key); return [Math.log(a.zoom), a.fx, a.fy]; };
+    const open = vector(opens ? keys[0] : REST);
+    const moves = keys.slice(opens ? 1 : 0);
+    const slow = moves.filter((m) => m.dur >= SNAP);
+    const middle = (m) => m.at + m.dur / 2;
+    const parts = [];
+    let was = open;
+    const travel = [0, 0, 0];
+    for (const m of moves) {
+      const target = vector(m);
+      const by = target.map((v, i) => v - was[i]);
+      was = target;
+      const i = slow.indexOf(m);
+      if (i < 0) {
+        const curve = ease(m.ease || "sine.inOut");
+        parts.push({ by, at: (t) => (m.dur > 0 ? curve(clamp((t - m.at) / m.dur, 0, 1)) : t >= m.at ? 1 : 0) });
+        continue;
+      }
+      by.forEach((v, k) => { travel[k] += v; });
+      const a = i ? middle(slow[i - 1]) : from;
+      const b = i + 1 < slow.length ? middle(slow[i + 1]) : to;
+      parts.push({ by, at: glide(a, Math.max(b, a + 0.1), m.at, m.dur, { start: i > 0, end: i + 1 < slow.length }) });
+    }
+    // A shot whose moves cover too little ground gets a slow push, or a slower pull when it is pulling back.
+    const pace = (Math.abs(travel[0]) + Math.hypot(travel[1] / W, travel[2] / H)) / (to - from);
+    const extra = Math.max(0, PACE - pace);
+    const back = travel[0] < -0.005;
+    return (time) => {
+      const t = clamp(time, from, to);
+      const at = [...open];
+      for (const part of parts) {
+        const p = part.at(t);
+        for (let k = 0; k < 3; k++) at[k] += part.by[k] * p;
+      }
+      return { zoom: Math.exp(at[0] + extra * (back ? to - t : t - from)), fx: at[1], fy: at[2] };
+    };
   }
 
   function shakeAt(hits, t) {
@@ -490,8 +544,8 @@
       },
       enter(tl, n, label, at) {
         tl.fromTo(n.swing.previousSibling, { opacity: 0 }, { opacity: 1, duration: 0.35, ease: "sine.out" }, at);
-        tl.fromTo(n.spans, { opacity: 0, y: 46, rotation: 3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.42, ease: "back.out(1.7)", stagger: 0.07 }, at);
-        if (n.sub) tl.fromTo(n.sub, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, at + 0.12 + n.spans.length * 0.07);
+        tl.fromTo(n.spans, { opacity: 0, y: 46, rotation: 3 }, { opacity: 1, y: 0, rotation: 0, duration: 0.42, ease: "back.out(1.7)" }, at);
+        if (n.sub) tl.fromTo(n.sub, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, at + 0.12);
       },
       exit: { y: -26, opacity: 0, ease: "power2.in" },
     },
@@ -646,32 +700,34 @@
     if (src) picture(src, scene.ground);
     else scene.ground.classList.add("board", "full");
   };
+  // How strongly each pose shows at t. A pose dissolves in over its fade on top of the one before, which is
+  // solid by then, so at most two are visible and only the newest is partly see-through.
+  function poseMix(poses, t) {
+    let now = 0;
+    while (now + 1 < poses.length && t >= poses[now + 1].at) now++;
+    const into = now && poses[now].fade > 0 ? smooth((t - poses[now].at) / poses[now].fade) : 1;
+    return poses.map((_, i) => (i === now ? into : i === now - 1 && into < 1 ? 1 : 0));
+  }
   const techniques = {
     layers: still,
     data: still,
-    // Poses snap on their beat and sit a hair off, like paper nudged by hand under a camera.
+    // Poses dissolve into each other on their beat, each sitting a hair off, like paper nudged by hand under a camera.
+    // The offset is fixed per pose: a nudge that keeps changing while a pose is held reads as jitter.
     stopmotion(shot, scene) {
-      const frames = shot.poses.map((pose) => {
-        const box = el("div", "node", scene.ground, { visibility: "hidden" });
+      const frames = shot.poses.map((pose, i) => {
+        const box = el("div", "node", scene.ground, { visibility: "hidden", opacity: 0 });
         picture(pose.src, box);
-        const shade = el("div", "light", box, { background: "var(--night)" });
-        return { at: pose.at, box, shade };
+        const seed = shot.seed + i * 31;
+        const s = 1.018;
+        put(box, noise(seed, 1) * 3.2 - (W * (s - 1)) / 2, noise(seed, 2) * 3.2 - (H * (s - 1)) / 2, s, 0);
+        box.firstChild.style.transform = `rotate(${(noise(seed, 3) * 0.16).toFixed(3)}deg)`;
+        return { at: pose.at, fade: pose.fade, box };
       });
       scene.onFrame((t) => {
-        let now = 0;
-        while (now + 1 < frames.length && t >= frames[now + 1].at) now++;
-        const held = Math.max(0, t - frames[now].at);
-        const boil = Math.floor(held / 0.34);
-        const seed = shot.seed + now * 31;
-        const small = boil ? 0.35 : 0;
-        frames.forEach((f, i) => (f.box.style.visibility = i === now ? "inherit" : "hidden"));
-        const x = noise(seed, 1) * 3.2 + small * noise(seed + boil, 4) * 2.4;
-        const y = noise(seed, 2) * 3.2 + small * noise(seed + boil, 5) * 2.4;
-        const rot = noise(seed, 3) * 0.16;
-        const s = 1.018;
-        put(frames[now].box, x - (W * (s - 1)) / 2, y - (H * (s - 1)) / 2, s, 0);
-        frames[now].box.firstChild.style.transform = `rotate(${rot.toFixed(3)}deg)`;
-        frames[now].shade.style.opacity = (0.045 * Math.abs(noise(seed + boil, 6))).toFixed(3);
+        poseMix(frames, t).forEach((a, i) => {
+          frames[i].box.style.visibility = a > 0 ? "inherit" : "hidden";
+          frames[i].box.style.opacity = a.toFixed(3);
+        });
       });
     },
   };
@@ -816,11 +872,11 @@
       }
     }
 
-    const ease = (name) => gsap.parseEase(name);
+    const camera = cameraPath(shot.camera, shot.start, shot.end, (name) => gsap.parseEase(name));
     return {
       section,
       draw(t) {
-        const cam = cameraAt(shot.camera, t, ease, shot.end);
+        const cam = camera(t);
         const shake = shakeAt(shot.shake, t);
         const v = view(cam, 0, shake);
         for (const n of [ground, behind, front]) put(n, v.x, v.y, v.scale);
@@ -887,7 +943,7 @@
   }
 
   root.Factory = {
-    W, H, BASE, BLEED, BAND, rng, view, aim, cameraAt, shakeAt, countText, mount,
+    W, H, BASE, BLEED, BAND, rng, view, aim, cameraPath, shakeAt, poseMix, countText, mount,
     enters, idles, lights, particles, labels, marks, techniques, transitions,
   };
 })(globalThis);

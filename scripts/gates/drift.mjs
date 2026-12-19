@@ -2,7 +2,7 @@
 // Many patches are matched by normalised cross-correlation. A robust fit of one
 // translation plus one scale then separates a moved camera from content that changed
 // (dough, hands), because changed patches disagree with the majority and drop out.
-import { gray } from '../images/pixels.mjs';
+import { decode, dilate, gray } from '../images/pixels.mjs';
 
 const W = 256;
 const H = 448;
@@ -127,7 +127,10 @@ export async function measureDrift(refFile, file) {
   return { shiftX: f.tx / W, shiftY: f.ty / W, scale: 1 + f.e, inliers: f.inliers, patches: obs.length };
 }
 
-export const DRIFT_LIMITS = { shift: 0.006, scale: 0.01, minInliers: 6 };
+// `minShare` is how much of the textured background must line up. Two shots of one film share paper, palette and props,
+// so a picture of the wrong shot can line up on a few patches: one got through with 12 of 54 (0.22). The lowest
+// right pose on file scores 0.32. Other wrong shots score up to 0.47, so this is a backstop, not proof.
+export const DRIFT_LIMITS = { shift: 0.006, scale: 0.01, minInliers: 6, minShare: 0.27 };
 export const PLATE_LIMITS = { shift: 0.01, scale: 0.015, minInliers: 6 };
 
 /** [] when `file` shares the camera of `refFile`, else the reasons, written to go into a prompt. */
@@ -137,7 +140,7 @@ export async function checkDrift(refFile, file, limits = DRIFT_LIMITS) {
 }
 
 export function driftReasons(m, limits = DRIFT_LIMITS) {
-  if (m.inliers < limits.minInliers) return ['the framing does not match the reference: too little of the background lines up'];
+  if (m.inliers < limits.minInliers || m.inliers < (limits.minShare ?? 0) * m.patches) return ['the framing does not match the reference: too little of the background lines up'];
   const out = [];
   const shift = Math.hypot(m.shiftX, m.shiftY);
   if (shift > limits.shift) {
@@ -148,4 +151,49 @@ export function driftReasons(m, limits = DRIFT_LIMITS) {
     out.push(`the view is ${m.scale > 1 ? 'zoomed in' : 'zoomed out'} by ${Math.round(Math.abs(m.scale - 1) * 100)} percent; keep the same zoom as the reference`);
   }
   return out;
+}
+
+// A plate is the keyframe with the moving elements gone. The model sometimes leaves one in, and then
+// the cut-out lands on its twin. So inside each layer's silhouette the plate must differ from the
+// keyframe. Judged on a small copy, in 0..255, averaged over red, green and blue.
+const SEEN = { w: 270, h: 480 };
+// Calibrated on synthetic scenes (see plate.test.mjs): a plate that kept the element, redrawn with noise and
+// up to 6 px of shift, changes 0 to 10 inside the silhouette; one that painted the background over it
+// changes 26 to 54, even when the element is close to the background in colour. 18 sits between.
+export const PLATE_GONE = { minDiff: 18, grow: 1, solid: 64 };
+
+/** Mean change inside the mask (a 0/1 array), or null for an empty mask. Pure. */
+export function changeInside(a, b, mask) {
+  let sum = 0;
+  let n = 0;
+  for (let p = 0; p < mask.length; p++) {
+    if (!mask[p]) continue;
+    const i = p * 4;
+    sum += (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3;
+    n++;
+  }
+  return n ? sum / n : null;
+}
+
+/** Reasons for each layer whose element the plate still shows. `layers` is [{ id, file, isolate }] with absolute files. */
+export async function checkRemoved(keyframeFile, plateFile, layers, limits = PLATE_GONE) {
+  if (!layers.length) return [];
+  const [kf, plate] = await Promise.all([decode(keyframeFile, { size: SEEN }), decode(plateFile, { size: SEEN })]);
+  const out = [];
+  for (const layer of layers) {
+    const art = await decode(layer.file, { size: SEEN });
+    const solid = new Uint8Array(SEEN.w * SEEN.h);
+    for (let p = 0; p < solid.length; p++) solid[p] = art.data[p * 4 + 3] >= limits.solid ? 1 : 0;
+    const d = changeInside(kf.data, plate.data, dilate(solid, SEEN.w, SEEN.h, limits.grow));
+    if (d !== null && d < limits.minDiff) {
+      out.push(`${layer.isolate ?? `layer ${layer.id}`} (layer ${layer.id}) is still in the plate (it changed by only ${d.toFixed(0)} of 255 there): paint only what would be behind it and leave nothing of it, not even a lighter or shifted copy`);
+    }
+  }
+  return out;
+}
+
+/** The plate gate: same camera as the keyframe, and none of the layer elements left in it. */
+export async function checkPlate(keyframeFile, plateFile, layers, limits = PLATE_LIMITS) {
+  const camera = await checkDrift(keyframeFile, plateFile, limits);
+  return camera.length ? camera : checkRemoved(keyframeFile, plateFile, layers);
 }

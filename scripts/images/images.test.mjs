@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkDrift } from '../gates/drift.mjs';
 import { imageReasons } from '../gates/image.mjs';
+import { ownPicture, sessionOf } from './codex.mjs';
 import { runJobs } from './jobs.mjs';
 import { ImageFailed, makeImage } from './make.mjs';
 import { framePrompt, layerPrompt, withReasons } from './prompts.mjs';
@@ -121,4 +122,30 @@ test('the stage rule: a drifting pose is rejected, regenerated once, and the ret
   });
   assert.equal(r.attempts, 2);
   assert.equal(n, 2);
+});
+
+test('the session id is read from the codex header', () => {
+  const header = 'OpenAI Codex v0.171.0\n--------\nworkdir: /tmp/x\nsession id: 01a28ea3-3998-7872-ae14-f58ad008fd9e\n--------\nuser\n';
+  assert.equal(sessionOf(header), '01a28ea3-3998-7872-ae14-f58ad008fd9e');
+  assert.equal(sessionOf('no header here'), null);
+});
+
+test('a codex job gets its own picture, never one a parallel session made', async () => {
+  const fx = (n) => here(`../../test/fixtures/images/pose-${n}.jpg`);
+  const store = tmp();
+  const dir = tmp();
+  for (const s of ['mine', 'other']) mkdirSync(join(store, s));
+  copyFileSync(fx('01'), join(store, 'other', 'a.jpg'));
+  copyFileSync(fx('01'), join(dir, 'image.jpg')); // the model copied the neighbour's picture
+  const ask = () => ownPicture({ dir, session: 'mine', startedAt: 0, refHashes: new Set(), store });
+  assert.deepEqual(await ask(), { file: null, foreign: true });
+  copyFileSync(fx('12'), join(store, 'mine', 'b.jpg'));
+  assert.equal((await ask()).file, join(store, 'mine', 'b.jpg'));
+});
+
+test('a codex that keeps no session folder still delivers the picture in the job folder', async () => {
+  const dir = tmp();
+  copyFileSync(here('../../test/fixtures/images/pose-12.jpg'), join(dir, 'image.jpg'));
+  const got = await ownPicture({ dir, session: null, startedAt: 0, refHashes: new Set(), store: join(dir, 'none') });
+  assert.equal(got.file, join(dir, 'image.jpg'));
 });

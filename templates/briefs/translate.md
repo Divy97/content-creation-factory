@@ -24,7 +24,7 @@ Write {{out}} as JSON with the same shape as the English script:
 - Keep the hedges and the sources. "about" and "roughly" become {{hedge}}. "analysts say" names the analysts in {{language}}. A line that states a medium confidence fact must still hedge it or name who says it.
 - Do not add a fact, a number, a name, or a date that is not in the English script.
 - Each line has at most 22 words, and each sentence at most 16. The whole script is about {{words}} words, so the voice lasts as long as the English one.
-- The last line shares a word with the first line, as the English one does.
+- The last line is a call to action: follow for more explainers, and share with a kind of person. Say it the way a {{language}} creator would, not word for word, and keep the same kind of person.
 - End sentences with {{stop}}. Use commas as pauses. No dashes, ellipses, brackets, quotes, emoji, or hashtags.
 
 Reply with one line.

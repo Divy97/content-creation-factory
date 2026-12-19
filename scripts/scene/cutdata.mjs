@@ -1,5 +1,6 @@
 import { dirname, join, basename } from "node:path";
 import { existsSync } from "node:fs";
+import { RUN_ACCOUNT } from "../account.mjs";
 import { baseLang } from "../run/cuts.mjs";
 
 /** The run-relative paths a build reads. A translated cut keeps the shots and art of the current cut. */
@@ -19,14 +20,25 @@ export function cutPaths(run, cut) {
   };
 }
 
-/** Finds the file an assets.json value points at. */
+/** Finds the file an assets.json value points at, as a run-relative path. */
 function assetFile(run, cut, value) {
   const rel = typeof value === "string" ? value : value?.file;
   if (!rel) return null;
   for (const guess of [rel, join(dirname(cut.shots), rel), join("assets", basename(rel))]) {
-    try { if (run.exists(guess)) return run.path(guess); } catch { /* a path outside the run folder is skipped */ }
+    try { if (run.exists(guess)) return guess; } catch { /* a path outside the run folder is skipped */ }
   }
   return null;
+}
+
+/**
+ * Every file whose content feeds a build. The pictures count too: their names come from the prompt, so one that is
+ * made again keeps its name, and assets.json alone would not show the change.
+ */
+export function buildInputs(run, cut) {
+  const p = cutPaths(run, cut);
+  const map = run.exists(p.assets) ? run.json(p.assets) : {};
+  const pictures = Object.values(map).map((v) => assetFile(run, cut, v)).filter(Boolean);
+  return [...Object.values(p).filter(Boolean), ...(run.exists(RUN_ACCOUNT) ? [RUN_ACCOUNT] : []), ...new Set(pictures)];
 }
 
 /** Everything the build needs, read once. `images` maps "<shot>.<part>" to an absolute file. */
@@ -37,7 +49,7 @@ export function readCut(run, cut) {
   const lost = [];
   for (const [key, value] of Object.entries(map)) {
     const file = assetFile(run, cut, value);
-    if (file) images[key] = file;
+    if (file) images[key] = run.path(file);
     else lost.push(`${key}: the file ${JSON.stringify(value)} named in ${p.assets} does not exist`);
   }
   return {

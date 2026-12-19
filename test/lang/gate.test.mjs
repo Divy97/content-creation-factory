@@ -47,8 +47,11 @@ test('a medium confidence fact needs a hedge or a source in Hindi and Gujarati',
   assert.ok(gu.some((r) => /l4: cites F5, which is medium confidence, but does not attribute it/.test(r)), gu.join('\n'));
 });
 
-test('the last line echoes the first in a script whose words carry vowel signs', () => {
+test('a translation is not held to the English story rules: no follow and share, no hook length, no number cap', () => {
   const hi = read('lang/hi.script.json');
   const changed = edit(hi, 'l10', '543 सीटें।', 'अब।');
-  assert.ok(checkScript({ script: changed, ledger, brief: { ...brief, lang: 'hi' } }).some((r) => /echo the hook/.test(r)));
+  const reasons = checkScript({ script: changed, ledger, brief: { ...brief, lang: 'hi' } });
+  assert.deepEqual(reasons, []);
+  const english = checkScript({ script: changed, ledger, brief });
+  assert.ok(english.some((r) => /call to action/.test(r)), 'the same lines in an English run do fail');
 });

@@ -111,7 +111,7 @@ function issue(run, id, todo, rec) {
 
 function promptText(run, task, retry) {
   const files = task.out.map((o) => `- ${run.path(o)}`).join('\n');
-  const again = retry
+  const again = retry && task.retry !== false
     ? `\n## Your last attempt failed these checks\n\n${retry.reasons.map((r) => `- ${r}`).join('\n')}\n\n` +
       `Your previous files are saved under ${run.path('.stale')} (${retry.saved.join(', ') || 'none'}). Fix every reason above and write the files again.\n`
     : '';

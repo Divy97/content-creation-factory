@@ -1,6 +1,6 @@
 // Translate stage. One agent task writes cuts/<lang>/script.json from script.json. It reads no picture, so a later
 // fix of a shot does not translate again. The gate is the same fact gate as the English script, in that language.
-import { checkScript, PACE } from '../gates/facts.mjs';
+import { checkScript, estimateSeconds, PACE } from '../gates/facts.mjs';
 import { script as validateScript } from '../run/validate.mjs';
 import { fillBrief } from '../scene/briefs.mjs';
 
@@ -10,7 +10,7 @@ export const LANGUAGES = {
 };
 const MIN_SHARE = 0.7;
 
-/** Words that fill the brief's seconds in `lines` lines at the pace of the voice. */
+/** Words that fill `seconds` in `lines` lines at the pace of the voice. */
 const wordsFor = (seconds, lines, lang) =>
   Math.round((seconds - PACE.leadSeconds - PACE.gapSeconds * (lines - 1) - PACE.tailSeconds) * PACE[lang].wps);
 
@@ -24,8 +24,10 @@ export default (cut) => {
     outputs: () => [cut.script],
     tasks: (run) => {
       if (!lang) throw new Error(`there is no translation to "${cut.lang}". Hindi (hi) and Gujarati (gu) are built`);
-      const seconds = run.json('brief.json').seconds;
-      const n = run.json('script.json').lines.length;
+      // The brief's seconds is only a guide, so the target is as long as the English voice will be.
+      const source = run.json('script.json');
+      const n = source.lines.length;
+      const seconds = estimateSeconds(source.lines, 'en');
       return [{
         id: 'translate',
         tier: 'strong',

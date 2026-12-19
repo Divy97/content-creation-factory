@@ -146,3 +146,10 @@ test('runs in under 3 seconds', () => {
   run(setup(), { GEMINI_API_KEY: 'g' });
   assert.ok(Date.now() - t < 3000);
 });
+
+test('a missing account name is not a warning, and a saved one is shown', () => {
+  const s = setup();
+  assert.match(line(run(s, { GEMINI_API_KEY: 'g' }), /account name/), /^ok\s+account name not set \(optional\)/);
+  writeFileSync(join(s.config, 'settings.json'), '{"account":"mychannel"}');
+  assert.match(line(run(s, { GEMINI_API_KEY: 'g' }), /account name/), /^ok\s+account name @mychannel/);
+});

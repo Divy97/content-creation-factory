@@ -27,10 +27,16 @@ mutations('brief', v.brief, [
   ['two sentences', (b) => { b.proposition = 'One thing. Another thing.'; }, /proposition: must be one sentence/],
   ['too long', (b) => { b.proposition = 'x'.repeat(300); }, /too long/],
   ['bad lang', (b) => { b.lang = 'English'; }, /brief\.lang/],
-  ['seconds out of range', (b) => { b.seconds = 90; }, /brief\.seconds/],
+  ['seconds out of range', (b) => { b.seconds = 130; }, /brief\.seconds/],
+  ['seconds under the floor', (b) => { b.seconds = 20; }, /brief\.seconds/],
   ['bad url', (b) => { b.sourceUrls = ['not a url']; }, /sourceUrls\[0\]/],
   ['not an object', () => [], /brief: expected an object/],
 ]);
+
+test('brief: seconds is a guide from 30 to 120', () => {
+  for (const seconds of [30, 75, 120]) assert.deepEqual(v.brief({ ...clone(good.brief), seconds }), [], String(seconds));
+  for (const seconds of [29, 121]) assert.ok(v.brief({ ...clone(good.brief), seconds }).some((r) => /brief\.seconds/.test(r)), String(seconds));
+});
 
 mutations('ledger', v.ledger, [
   ['bad fact id', (l) => { l.facts[0].id = 'fact1'; }, /facts\[0\]\.id/],

@@ -41,7 +41,7 @@ function threadPrompt(run, t) {
   const brief = run.read('brief.json').trim();
   return `# Research thread: ${t.id}
 
-You research **one question** for a 30 to 60 second explainer video and write what you find to **one file**. Two sibling researchers handle the other questions at the same time, so stay inside yours.
+You research **one question** for an explainer video of 30 to 120 seconds and write what you find to **one file**. Two sibling researchers handle the other questions at the same time, so stay inside yours.
 
 Today's date is ${new Date().toISOString().slice(0, 10)}. The run folder is ${run.dir}.
 
@@ -108,7 +108,7 @@ function synthPrompt(run) {
   const notes = THREADS.map((t) => `- ${run.path(notesPath(run, t))}`).join('\n');
   return `# Research: merge three sets of notes into one ledger
 
-You are the last step of research for a 30 to 60 second explainer video. Three researchers wrote notes. You merge them into a fact ledger the whole pipeline will build on. Later steps write the script from this ledger, and a gate fetches every source URL and searches the page for the quote you give.
+You are the last step of research for an explainer video of 30 to 120 seconds. Three researchers wrote notes. You merge them into a fact ledger the whole pipeline will build on. Later steps write the script from this ledger, and a gate fetches every source URL and searches the page for the quote you give.
 
 The run folder is ${run.dir}. Read \`${run.path('brief.json')}\` first, then the notes:
 

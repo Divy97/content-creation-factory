@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import { before, test } from "node:test";
 import { cut } from "../../scripts/run/cuts.mjs";
 import { next } from "../../scripts/run/runner.mjs";
+import { hashInputs } from "../../scripts/run/store.mjs";
 import { directionProblems } from "../../scripts/scene/directing.mjs";
 import { probe } from "../../scripts/scene/media.mjs";
 import { fixture, hyperframesReady, miniRun, MINI_SCRIPT, MINI_SHOTS, timingFor } from "./helpers.mjs";
@@ -126,6 +128,9 @@ test("direction, critique and revise gate their files and merge the two critics"
   const run = await miniRun();
   run.write("cuts/draft/sheet.jpg", "x");
   run.write("cuts/draft/frames/s01.jpg", "x");
+  // The critics also get motion sheets cut from the draft video, so the video has to be a real one.
+  const made = spawnSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc=size=270x480:rate=10:duration=3", "-pix_fmt", "yuv420p", run.path("cuts/draft/video.mp4")], { encoding: "utf8" });
+  assert.equal(made.status, 0, made.stderr);
   const ids = ["direction", "critique", "revise"];
   const stages = stagesOf(ids.map((i) => (i === "revise" ? "revise:final" : i)));
 
@@ -139,7 +144,10 @@ test("direction, critique and revise gate their files and merge the two critics"
   const eyes = readFileSync(first.tasks[0].prompt, "utf8");
   assert.ok(eyes.includes(run.path("cuts/draft/sheet.jpg")) && eyes.includes(run.path("critique/eyes.json")), "the brief carries absolute paths");
   assert.ok(!/\{\{\w+\}\}/.test(eyes));
-  assert.ok(!readFileSync(first.tasks[1].prompt, "utf8").includes("sheet.jpg"), "the sound critic never sees the pictures");
+  assert.ok(eyes.includes(run.path("cuts/draft/motion/motion-1.jpg")) && eyes.includes(run.path("cuts/draft/motion/motion.txt")), "the picture critic gets the motion sheets and the time map");
+  const ears = readFileSync(first.tasks[1].prompt, "utf8");
+  assert.ok(!ears.includes("sheet.jpg") && !ears.includes(run.path("cuts/draft/frames")), "the sound critic gets no stills");
+  assert.ok(ears.includes(run.path("cuts/draft/motion/motion-1.jpg")) && ears.includes(run.path("cuts/draft/motion/motion.txt")), "both critics get the motion sheets and the time map");
 
   const note = (shot) => ({ shot, problem: "The frame reads as a slide.", change: "Add a camera push to 1.3 and a glow at the word." });
   run.write("critique/eyes.json", { notes: [note("s01"), note("s02")] });
@@ -163,4 +171,32 @@ test("direction, critique and revise gate their files and merge the two critics"
   const unchanged = await next(run.dir, { log: () => {}, stagesFor: (r) => stages(r).slice(2) });
   assert.equal(unchanged.status, "tasks", "a revision that changes nothing is refused");
   assert.match(readFileSync(unchanged.tasks[0].prompt, "utf8"), /unchanged, but the critic said/);
+});
+
+test("the direction gate refuses a shot that opens on an empty background", () => {
+  const timing = timingFor(MINI_SCRIPT, [0.3, 4.6]);
+  const check = (edit) => {
+    const data = structuredClone(MINI_SHOTS);
+    edit(data.shots);
+    return directionProblems(data, { script: MINI_SCRIPT, timing }).filter((r) => /empty background/.test(r)).join();
+  };
+  assert.equal(check(() => {}), "");
+  assert.match(check(([hook]) => (hook.layers[0].enter = { type: "rise", at: { line: "l1", word: 0 }, dur: 0.8 })), /^s01: opens on an empty background/);
+  const late = check(([, data]) => {
+    data.labels = [{ ...data.labels[0], at: { line: "l2", word: 7 } }];
+    data.marks[0].at = { line: "l2", word: 7 };
+  });
+  assert.match(late, /^s02: opens on an empty background/);
+});
+
+test("a picture made again under the same name makes the build stale", async () => {
+  const run = await miniRun();
+  const inputs = async () => {
+    const stage = (await import("../../scripts/stages/build.mjs")).default(cut(run, "draft"));
+    return hashInputs(run, stage);
+  };
+  const before = await inputs();
+  assert.equal(await inputs(), before, "nothing changed, nothing is stale");
+  copyFileSync(run.path("cuts/draft/assets/s02.plate.png"), run.path("cuts/draft/assets/s01.plate.png"));
+  assert.notEqual(await inputs(), before);
 });

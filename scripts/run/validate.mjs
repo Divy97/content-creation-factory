@@ -44,7 +44,7 @@ export function brief(b) {
     if (/[.!?]["')]*\s+[A-Z]/.test(b.proposition) || b.proposition.includes('\n')) c.bad('proposition', 'must be one sentence');
   }
   if (!/^[a-z]{2,3}$/.test(b.lang ?? '')) c.bad('lang', `expected a language code such as "en", found ${JSON.stringify(b.lang)}`);
-  c.num('seconds', b.seconds, { min: 30, max: 60 });
+  c.num('seconds', b.seconds, { min: 30, max: 120 });
   if (c.arr('sourceUrls', b.sourceUrls)) b.sourceUrls.forEach((u, i) => { if (!isUrl(u)) c.bad(`sourceUrls[${i}]`, 'expected an http or https URL'); });
   return c.errs;
 }
@@ -251,6 +251,8 @@ export const CAPTION_BAND = { top: 1380, bottom: 1500 };
 // The renderer sizes a label by its style; the build and this check use the same table.
 export const LABEL_HEIGHT = { tag: 90, title: 200, number: 240, note: 140 };
 export const SUB_HEIGHT = 60;
+// The small line above a label's text.
+export const KICKER_HEIGHT = 48;
 
 const TECHNIQUES = ['layers', 'stopmotion', 'data'];
 const ENTER = ['rise', 'drop', 'left', 'right', 'pop', 'fade', 'none'];
@@ -384,7 +386,7 @@ export function shots(data, sc, tm) {
       const okW = c.num(`${p}.w`, e.w, { min: 1 });
       if (okX && okW && e.x + e.w > CANVAS.w) c.bad(p, `box runs past the canvas edge (x ${e.x} + w ${e.w} > ${CANVAS.w})`);
       if (okY && LABEL.includes(e.style)) {
-        const bottom = e.y + LABEL_HEIGHT[e.style] + (e.sub ? SUB_HEIGHT : 0);
+        const bottom = e.y + LABEL_HEIGHT[e.style] + (e.kicker ? KICKER_HEIGHT : 0) + (e.sub ? SUB_HEIGHT : 0);
         if (bottom > CANVAS.h) c.bad(p, `box runs past the canvas bottom (y ${e.y} to ${bottom} > ${CANVAS.h})`);
         if (e.y < CAPTION_BAND.bottom && bottom > CAPTION_BAND.top) c.bad(p, `box y ${e.y} to ${bottom} overlaps the caption band ${CAPTION_BAND.top} to ${CAPTION_BAND.bottom}`);
       }

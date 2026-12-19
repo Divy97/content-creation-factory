@@ -168,6 +168,23 @@ function settle(slots, lo, hi) {
   return out.map(round);
 }
 
+const CROWDED = 0.4;
+const ROOMY = 0.75;
+
+/**
+ * The recogniser can run late through a fast line. Its last words then pile up at the end, and their captions flash by.
+ * When one of the last two words has far less time than its length needs at the pace of the line, takes the shortest
+ * ending that has enough time for all its words and shares that time by length.
+ */
+function roomAtEnd(words, lo, hi) {
+  const perUnit = (hi - lo) / words.reduce((n, x) => n + weightOf(x.w), 0);
+  const need = (x) => perUnit * weightOf(x.w);
+  if (!words.slice(-2).some((x) => x.e - x.s < CROWDED * need(x))) return words;
+  let from = words.length, want = 0;
+  do { from--; want += need(words[from]); } while (from > 0 && hi - words[from].s < ROOMY * want);
+  return [...words.slice(0, from), ...spread(words.slice(from).map((x) => x.w), words[from].s, hi).map(round)];
+}
+
 const FRAME = 0.01;
 const SNAP_WINDOW = 0.12;
 const SNAP_GAIN_DB = 3;
@@ -233,7 +250,7 @@ export function alignScript({ lines, heard, runs, env }) {
       // A line starts when its speech starts, and ends when its speech ends. The recogniser is least exact at those two edges.
       words[0].s = lo;
       words.at(-1).e = hi;
-      words = words.map((w) => ({ ...w, e: Math.max(w.e, w.s) }));
+      words = roomAtEnd(words.map((w) => ({ ...w, e: Math.max(w.e, w.s) })), lo, hi);
     }
     if (env && matched) words = snapToDips(words, env);
     return { words, match: toks.length ? matched / toks.length : 1, lineOf: li };

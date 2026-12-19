@@ -6,7 +6,12 @@ import { extractNumbers, monthsIn } from './numbers.mjs';
 
 /** Spoken pace of the TTS voices in words per second, measured on two real takes of Gemini 3.8 flash lite (3.0 and 3.2), and the gaps the mix adds. */
 export const PACE = { en: { wps: 3.0 }, hi: { wps: 2.9 }, gu: { wps: 2.7 }, leadSeconds: 0.3, gapSeconds: 0.4, tailSeconds: 0.8 };
-const LINES = { min: 8, max: 16 };
+/** Lines a script may have. A 120 s script at about 4 s a line is 30 lines, so the top is 36. */
+export const LINES = { min: 8, max: 36 };
+/** Spoken seconds a script may last. The brief's `seconds` is only a guide. */
+export const LENGTH = { min: 25, max: 120 };
+const MAX_HOOK_WORDS = 10;
+const MAX_FREE_NUMBERS = 3;
 const MAX_WORDS_PER_LINE = 22;
 const MAX_WORDS_PER_SENTENCE = 16;
 const NEAR = 0.1;
@@ -60,24 +65,75 @@ function checkShape(script) {
       if (wordCount(sentence) > MAX_WORDS_PER_SENTENCE) reasons.push(`${id}: a sentence has ${wordCount(sentence)} words, the limit is ${MAX_WORDS_PER_SENTENCE}`);
     }
   }
-  if (lines.length >= 2 && lines.every((l) => typeof l?.text === 'string')) {
-    const content = (t) => new Set((t.toLowerCase().match(/[\p{L}\p{M}]{4,}/gu) ?? []).filter((w) => !STOP.has(w)));
-    const first = content(lines[0].text);
-    if (![...content(lines.at(-1).text)].some((w) => first.has(w))) reasons.push(`the last line shares no word with the first line, so the ending does not echo the hook`);
-  }
   return reasons;
 }
 
 function checkFit(script, brief) {
   const lines = script?.lines;
-  if (!Array.isArray(lines) || !lines.length || !brief?.seconds) return [];
-  const est = estimateSeconds(lines.filter((l) => typeof l?.text === 'string'), brief.lang ?? 'en');
-  const words = lines.reduce((n, l) => n + wordCount(l.text ?? ''), 0);
-  const wps = (PACE[brief.lang ?? 'en'] ?? PACE.en).wps;
-  const spare = brief.seconds - (PACE.leadSeconds + PACE.gapSeconds * (lines.length - 1) + PACE.tailSeconds);
-  if (est > brief.seconds * 1.1) return [`the script is about ${est.toFixed(0)} s spoken, the brief wants ${brief.seconds} s. It has ${words} words and fits about ${Math.round(spare * wps)}. Cut ${words - Math.round(spare * wps)} words`];
-  if (est < brief.seconds * 0.85) return [`the script is about ${est.toFixed(0)} s spoken, the brief wants ${brief.seconds} s. It has ${words} words and fits about ${Math.round(spare * wps)}. Add ${Math.round(spare * wps) - words} words`];
+  if (!Array.isArray(lines) || !lines.length) return [];
+  const spoken = lines.filter((l) => typeof l?.text === 'string');
+  const lang = brief?.lang ?? 'en';
+  const est = estimateSeconds(spoken, lang);
+  const words = spoken.reduce((n, l) => n + wordCount(l.text), 0);
+  const wps = (PACE[lang] ?? PACE.en).wps;
+  if (est > LENGTH.max) return [`the script is about ${est.toFixed(0)} s spoken, the ceiling is ${LENGTH.max} s. It has ${words} words. Cut at least ${Math.ceil((est - LENGTH.max) * wps)} words, the weakest explanation first`];
+  if (est < LENGTH.min) return [`the script is about ${est.toFixed(0)} s spoken, the minimum is ${LENGTH.min} s. It has ${words} words. Add at least ${Math.ceil((LENGTH.min - est) * wps)} words of explanation, not filler`];
   return [];
+}
+
+const ADJACENT_STOP = new Set([...STOP, 'here', 'also', 'even', 'much', 'many', 'every', 'each', 'like', 'over', 'such', 'them', 'these', 'those', 'would', 'could', 'should', 'because', 'where', 'which', 'while', 'after', 'before', 'again', 'never', 'ever', 'being', 'make', 'makes', 'made', 'goes', 'going', 'come', 'comes', 'take', 'takes', 'same', 'other', 'another', 'back', 'down', 'away', 'once', 'says', 'said', 'does', 'done', 'very', 'really', 'follow', 'share', 'someone']);
+const stem = (w) => (w.length > 4 && w.endsWith('s') && !w.endsWith('ss') ? w.slice(0, -1) : w);
+// Spoken numbers ("eight hundred fifty", "fifty per cent") and names ("Lok Sabha", "Rajya Sabha") may recur: the rule is about lazy wording.
+const NUMBER_WORDS = new Set(['zero', 'three', 'four', 'five', 'seven', 'eight', 'nine', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundred', 'thousand', 'lakh', 'lakhs', 'crore', 'crores', 'million', 'billion', 'cent', 'percent', 'half', 'third', 'quarter']);
+const sentenceStart = (t, at) => /(^|[.!?]\s*)$/u.test(t.slice(0, at).trimEnd() + (at ? ' ' : '')) || !t.slice(0, at).trim();
+const contentWords = (t) => new Set([...t.matchAll(/[\p{L}\p{M}]{4,}/gu)]
+  .filter((m) => !/^\p{Lu}/u.test(m[0]) || sentenceStart(t, m.index))
+  .map((m) => m[0].toLowerCase())
+  .filter((w) => !ADJACENT_STOP.has(w) && !NUMBER_WORDS.has(w)).map(stem));
+
+/** Story rules a code check can judge in English: the hook, the call to action, how many numbers, and repeated words. */
+function checkStory(script, ledger, brief) {
+  if ((brief?.lang ?? 'en') !== 'en') return [];
+  const lines = script?.lines;
+  if (!Array.isArray(lines) || lines.length < 2 || !lines.every((l) => typeof l?.text === 'string')) return [];
+  const reasons = [];
+  const last = lines.at(-1);
+
+  const hook = wordCount(lines[0].text);
+  if (hook > MAX_HOOK_WORDS) reasons.push(`${lines[0].id}: the hook has ${hook} words and is spoken in the first 3 seconds. Cut it to ${MAX_HOOK_WORDS} words or fewer, one stake or one sharp question for the viewer`);
+
+  if (!/\bfollow/i.test(last.text) || !/\bshare/i.test(last.text)) {
+    reasons.push(`${last.id}: the last line is the call to action. It must ask the viewer to follow for more explainers and to share with a specific kind of person, using the words "follow" and "share". For example: "Follow for more explainers like this, and share it with someone who votes."`);
+  }
+  if (Array.isArray(last.factIds) && last.factIds.length) reasons.push(`${last.id}: the call to action states no fact, so its factIds must be an empty list`);
+
+  const facts = new Map((ledger?.facts ?? []).map((f) => [f.id, f]));
+  const mustValues = (brief?.mustSay ?? ledger?.mustSay ?? []).flatMap((id) => (facts.has(id) ? factNumbers(facts.get(id)) : []));
+  const spoken = new Map();
+  for (const l of lines) {
+    for (const n of extractNumbers(l.text)) {
+      if (n.incidental) continue;
+      const key = [...spoken.keys()].find((v) => same(v, n.value)) ?? n.value;
+      if (!spoken.has(key)) spoken.set(key, { text: n.text, lines: [], must: mustValues.some((v) => same(v, n.value)) });
+      spoken.get(key).lines.push(l.id);
+    }
+  }
+  const mustCount = [...spoken.values()].filter((v) => v.must).length;
+  const limit = Math.max(MAX_FREE_NUMBERS, mustCount);
+  if (spoken.size > limit) {
+    const extra = [...spoken.values()].filter((v) => !v.must);
+    const all = [...spoken.values()].map((v) => `"${v.text}"`).join(', ');
+    reasons.push(`the script speaks ${spoken.size} numbers (${all}) and the limit is ${limit}: the must-say numbers, and at most ${MAX_FREE_NUMBERS} in all. Say the meaning in plain words instead of ${extra.map((v) => `"${v.text}" (${[...new Set(v.lines)].join(', ')})`).join(', ')}, and drop its fact from factIds if no number is left`);
+  }
+
+  const first = contentWords(lines[0].text);
+  for (let i = 0; i + 1 < lines.length; i++) {
+    const a = contentWords(lines[i].text);
+    const echo = i + 2 === lines.length - 1; // the second-last line may echo line 1 on purpose
+    const shared = [...contentWords(lines[i + 1].text)].filter((w) => a.has(w) && !(echo && first.has(w)));
+    if (shared.length) reasons.push(`${lines[i].id} and ${lines[i + 1].id} both use ${shared.map((w) => `"${w}"`).join(' and ')}. Reword one so no content word repeats in neighbouring lines, or merge the two lines`);
+  }
+  return reasons;
 }
 
 function checkFacts(script, ledger, brief) {
@@ -135,7 +191,7 @@ function checkFacts(script, ledger, brief) {
 
 /** All checks on a script. `ledger` and `brief` are the parsed ledger.json and brief.json. */
 export function checkScript({ script, ledger, brief }) {
-  return [...checkShape(script), ...checkFit(script, brief), ...checkFacts(script, ledger, brief)];
+  return [...checkShape(script), ...checkFit(script, brief), ...checkStory(script, ledger, brief), ...checkFacts(script, ledger, brief)];
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

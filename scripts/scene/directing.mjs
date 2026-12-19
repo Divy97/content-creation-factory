@@ -1,11 +1,27 @@
 import { shots as validateShots } from "../run/validate.mjs";
 import { SFX_NAMES } from "../audio/sfx.mjs";
-import { shotSpans } from "./timeline.mjs";
+import { resolveAnchor } from "./anchors.mjs";
+import { enterStart, shotSpans } from "./timeline.mjs";
 
 const LONGEST = 12; // seconds, whatever happens in it
 const BEAT = 2.5; // something must change at least this often
 const SHORTEST = 1.2;
+const EMPTY = 0.6; // seconds a shot may open on bare background
+const EMPTY_HOOK = 0.1; // the first frame is what stops the scroll
 const RUN = 3; // the most shots in a row that may share a technique
+
+/** Seconds from the start of a shot until something other than the background is on screen. Poses fill the frame at once. */
+function emptyFor(shot, span, timing) {
+  if (shot.technique === "stopmotion") return 0;
+  const at = (e) => (e?.at ? Math.max(span.start, resolveAnchor(e.at, timing)) : span.start);
+  const layers = (shot.layers ?? []).map(({ enter }) => {
+    const type = enter?.type ?? "none";
+    // An entrance is seen about halfway through: before that it is off screen, tiny or transparent.
+    return enterStart(type, at(enter), span.start) + (type === "none" ? 0 : (enter.dur ?? 0.9) / 2);
+  });
+  const drawn = [...(shot.marks ?? []), ...(shot.labels ?? [])].map(at);
+  return Math.min(...layers, ...drawn) - span.start;
+}
 
 /**
  * What makes a shot list a direction and not a slideshow. Returns reasons, [] is a pass.
@@ -23,6 +39,8 @@ export function directionProblems(data, { script, timing, ledger }) {
   shots.forEach((s, i) => {
     const long = spans[i].end - spans[i].start;
     if (long > LONGEST) out.push(`${s.id}: stays on screen for ${long.toFixed(1)} s, split it at a line so the picture changes (limit ${LONGEST} s)`);
+    const empty = emptyFor(s, spans[i], timing);
+    if (empty > (i ? EMPTY : EMPTY_HOOK)) out.push(`${s.id}: opens on an empty background for ${empty.toFixed(1)} s. Give its main layer enter type "none" so it is there from the first frame, or start its first mark or label at word 0 of its first line`);
     const events = ["camera", "lights", "particles", "labels", "marks", "poses", "shake"].reduce((n, k) => n + (s[k] ?? []).length, 0) + (s.layers ?? []).reduce((n, l) => n + (l.moves ?? []).length + (l.enter?.type && l.enter.type !== "none" ? 1 : 0), 0);
     if (events < long / BEAT) out.push(`${s.id}: ${events} changes in ${long.toFixed(1)} s is too still, something must move or change about every ${BEAT} s`);
     if (long < SHORTEST && i < shots.length - 1) out.push(`${s.id}: lasts only ${long.toFixed(1)} s, merge it with a neighbour (at least ${SHORTEST} s)`);

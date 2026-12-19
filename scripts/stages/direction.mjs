@@ -1,5 +1,9 @@
+import { fileURLToPath } from "node:url";
+import { checkScreen } from "../gates/screen.mjs";
 import { checkCut } from "../scene/check.mjs";
 import { commonValues, conceptText, fillBrief } from "../scene/briefs.mjs";
+
+const SCREEN = fileURLToPath(new URL("../gates/screen.mjs", import.meta.url));
 
 const peakOf = (run) => {
   try {
@@ -29,9 +33,14 @@ export default function direction(cut) {
           hook: run.path("frames/hook.png"),
           end: run.path("frames/end.png"),
           peak: peakOf(run),
+          screen: SCREEN,
         }),
       },
     ],
-    gate: (run) => checkCut(run, cut),
+    // The shot list must be sound before the screen can be read from it.
+    gate(run) {
+      const reasons = checkCut(run, cut);
+      return reasons.length ? reasons : checkScreen(run, cut);
+    },
   };
 }

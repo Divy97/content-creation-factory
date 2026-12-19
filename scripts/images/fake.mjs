@@ -1,7 +1,7 @@
 // Offline stand-in for an image model. Draws with ffmpeg, and is deterministic for a prompt.
 // Prompts start with "TASK: <kind>". Frames of one shot share a background (the SCENE line),
 // so plate alignment and drift gates see what a real model should deliver. A layer is a real
-// ellipse on the key colour.
+// ellipse on the key colour, where the keyframe has its own.
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -30,10 +30,12 @@ export async function generate({ prompt, out }) {
     `drawbox=x=${W - 220}:y=${H * 0.28 | 0}:w=160:h=${H * 0.3 | 0}:c=0x${hex(base >>> 16)}@0.7:t=fill`,
   ];
 
-  const cx = 160 + (mine % (W - 320));
-  const cy = 300 + ((mine >>> 8) % (H - 700));
-  const rx = 120 + (mine % 90);
-  const ry = 140 + ((mine >>> 4) % 120);
+  // The subject of a keyframe and of its layers sits in one place, as a real layer does, so a plate gate has something to compare.
+  const at = task === 'keyframe' || task === 'layer' ? seedOf(`${line(prompt, 'SCENE')}\u0000subject`) : mine;
+  const cx = 160 + (at % (W - 320));
+  const cy = 300 + ((at >>> 8) % (H - 700));
+  const rx = 120 + (at % 90);
+  const ry = 140 + ((at >>> 4) % 120);
   const keyColour = /#00FF00/i.test(prompt) ? [0, 255, 0] : /#FF00FF/i.test(prompt) ? [255, 0, 255] : null;
   // Bright on the dark scene, dark on the bright key colour, so contrast is always clear.
   const rgb = keyColour

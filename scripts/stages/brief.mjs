@@ -9,7 +9,7 @@ function prompt(run) {
   const lang = run.state.lang;
   return `# Brief: turn one input into one sharp proposition
 
-You are the first step of a pipeline that makes a 30 to 60 second vertical explainer video for a creator who starts with no references and no style of their own. Every later step builds on your brief. A vague brief produces a forgettable video, so your job is to make one clear, defensible claim for the video to prove.
+You are the first step of a pipeline that makes a vertical explainer video of 30 to 120 seconds for a creator who starts with no references and no style of their own. Every later step builds on your brief. A vague brief produces a forgettable video, so your job is to make one clear, defensible claim for the video to prove.
 
 Today's date is ${today()}. The run folder is ${run.dir}.
 
@@ -65,7 +65,7 @@ Write exactly this shape, with these keys and no others.
 }
 \`\`\`
 
-- \`seconds\` is a whole number from 30 to 60. A single clean claim fits 30 to 40. A claim with a twist or a comparison needs 45 to 55. Never go over 60.
+- \`seconds\` is a whole number from 30 to 120, and only a rough guide: the script is written as long as the explanation needs. A single simple claim can be short, 30 to 45. A claim with a twist, a comparison, or a metaphor that has to be explained out loud may need 60 to 120. Pick the length a cold viewer needs to understand it, never padding.
 - \`sourceUrls\` may be an empty list when the input was a bare topic and you opened nothing.
 - Do not write \`mustSay\`. The research step chooses it.
 `;
