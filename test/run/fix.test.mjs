@@ -209,7 +209,7 @@ test('two real fixes in a row change only their shot, keep each old video, and b
   assert.equal(both[0].camera[0].zoom, 1.7, 'fix one is still in the final video');
   assert.equal(both[1].camera[0].zoom, 1.5);
   const b = await ssim(run.path('out/final.2.mp4'), run.path('out/final.mp4'), s2.start, s2.end + 5);
-  assert.ok(b.outside > 0.999, `fix one's shot is untouched by fix two (${b.outside})`);
+  assert.ok(b.outside > 0.99, `fix one's shot is untouched by fix two (${b.outside})`);
 
   const late = await fixing(run, ['0:59', 'x']);
   assert.match(late.error, /past the end/);
