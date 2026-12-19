@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Rolled thin in Bihar: peak scene test</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=block" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      body { margin: 0; background: #0d1028; }
+      #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #0d1028; }
+      .full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+      .full img { width: 1080px; height: 1920px; object-fit: cover; display: block; }
+      #world { transform-origin: 50% 50%; }
+      /* light shining through the thin rotli: clipped to its circle, screen-blended */
+      #through {
+        mix-blend-mode: screen;
+        clip-path: circle(250px at 264px 918px);
+        background: radial-gradient(circle at 258px 760px, rgba(255, 255, 240, 1) 0px, rgba(255, 246, 200, 1) 34px, rgba(255, 214, 120, 0.8) 80px, rgba(255, 170, 70, 0.35) 200px, rgba(255, 140, 40, 0.05) 420px);
+      }
+      #bulbbloom {
+        mix-blend-mode: screen;
+        background: radial-gradient(circle at 255px 590px, rgba(255, 220, 140, 0.55) 0px, rgba(255, 190, 90, 0.18) 260px, rgba(0, 0, 0, 0) 620px);
+      }
+      /* shadow the thick rotli casts: it blocks the light */
+      #block {
+        mix-blend-mode: multiply;
+        clip-path: circle(262px at 793px 918px);
+        background: radial-gradient(circle at 560px 760px, rgba(120, 90, 70, 1) 0px, rgba(70, 50, 45, 1) 520px);
+      }
+      #dark { background: #05071a; }
+      .mote { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: #ffe7b0; }
+      .tag {
+        position: absolute; width: 430px; padding: 26px 30px 30px; box-sizing: border-box;
+        background: #efe4cc; color: #1b1a2e; border-radius: 6px;
+        box-shadow: 0 10px 0 rgba(0, 0, 0, 0.25), 0 24px 40px rgba(0, 0, 0, 0.45);
+        font-family: "Courier Prime", monospace;
+      }
+      .tag .state { font-size: 34px; letter-spacing: 4px; text-transform: uppercase; opacity: 0.75; }
+      .tag .num { font-size: 92px; font-weight: 700; line-height: 1.0; margin-top: 8px; }
+      .tag .unit { font-size: 30px; margin-top: 6px; }
+      .tag .hole { position: absolute; top: 14px; right: 18px; width: 18px; height: 18px; border-radius: 50%; background: #0d1028; }
+      #tag-bihar { left: 70px; top: 1440px; }
+      #tag-kerala { left: 580px; top: 1440px; }
+      .tag .num .accent { color: #b3261e; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="10.8">
+      <div id="world" class="full">
+        <div id="plate" class="full"><img src="assets/plate.png" alt="" /></div>
+        <div id="bulbbloom" class="full"></div>
+        <div id="motes" class="full"></div>
+        <div id="thin" class="full"><img src="assets/layer-thin.png" alt="" /></div>
+        <div id="thick" class="full"><img src="assets/layer-thick.png" alt="" /></div>
+        <div id="through" class="full"></div>
+        <div id="block" class="full"></div>
+        <div id="dark" class="full"></div>
+      </div>
+      <div id="tag-bihar" class="tag"><div class="hole"></div><div class="state">Bihar</div><div class="num"><span class="accent">22</span> lakh</div><div class="unit">people per MP</div></div>
+      <div id="tag-kerala" class="tag"><div class="hole"></div><div class="state">Kerala</div><div class="num">12 lakh</div><div class="unit">people per MP</div></div>
+      <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="10.8" data-track-index="1"></audio>
+    </div>
+    <script>
+      // seeded RNG for the dust motes (determinism: no Math.random)
+      let seed = 1971;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+      const motes = document.getElementById("motes");
+      for (let i = 0; i < 46; i++) {
+        const m = document.createElement("div");
+        m.className = "mote";
+        m.style.left = 80 + rnd() * 420 + "px";
+        m.style.top = 420 + rnd() * 560 + "px";
+        const s = 2 + rnd() * 5;
+        m.style.width = m.style.height = s + "px";
+        motes.appendChild(m);
+      }
+
+      const tl = gsap.timeline({ paused: true });
+
+      // 0. Darkness. Light layers start off.
+      gsap.set(["#through", "#bulbbloom", "#motes", "#block"], { opacity: 0 });
+      gsap.set("#dark", { opacity: 0.78 });
+
+      // 1. Hands rise in: anticipation dip, overshoot, settle. Left first, right a beat later.
+      tl.fromTo("#thin", { y: 760, rotation: -4, transformOrigin: "20% 100%" },
+        { y: 0, rotation: 0, duration: 1.05, ease: "back.out(1.25)" }, 0.1);
+      tl.fromTo("#thick", { y: 760, rotation: 4, transformOrigin: "85% 100%" },
+        { y: 0, rotation: 0, duration: 1.05, ease: "back.out(1.25)" }, 0.38);
+
+      // 2. Click: the bulb flickers on just after "light" (sfx at 1.85s).
+      tl.to("#dark", { opacity: 0.25, duration: 0.04 }, 1.85)
+        .to("#dark", { opacity: 0.6, duration: 0.05 }, 1.9)
+        .to("#dark", { opacity: 0, duration: 0.18, ease: "power2.out" }, 1.97);
+      tl.to("#bulbbloom", { opacity: 1, duration: 0.25 }, 1.86);
+      tl.to("#through", { opacity: 0.95, duration: 0.5, ease: "power2.out" }, 1.9);
+      tl.to("#block", { opacity: 0.32, duration: 0.5 }, 1.9);
+      tl.to("#motes", { opacity: 0.85, duration: 0.8 }, 2.0);
+
+      // dust drifts up slowly in the light
+      document.querySelectorAll(".mote").forEach((m, i) => {
+        tl.fromTo(m, { y: 0, x: 0 }, { y: -60 - rnd() * 90, x: -20 + rnd() * 40, duration: 8.6, ease: "none" }, 2.0);
+      });
+
+      // 3. Camera: slow push-in on Bihar's rotli while the Bihar line plays (2.6 to 7.5)
+      tl.fromTo("#world", { scale: 1, x: 0, y: 0 },
+        { scale: 1.18, x: 50, y: 8, duration: 5.0, ease: "sine.inOut" }, 2.55);
+      // light breathes a little as the camera moves in
+      tl.to("#through", { opacity: 1, duration: 2.5, ease: "sine.inOut", yoyo: true, repeat: 1 }, 2.6);
+
+      // Bihar tag swings in on "In Bihar"; the number lands on "twenty-two lakh"
+      tl.fromTo("#tag-bihar", { y: -60, rotation: -9, opacity: 0, transformOrigin: "88% 6%" },
+        { y: 0, rotation: -2.5, opacity: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 5.25);
+      tl.fromTo("#tag-bihar .num", { scale: 0.6, opacity: 0, transformOrigin: "0% 60%" },
+        { scale: 1, opacity: 1, duration: 0.45, ease: "back.out(2)" }, 5.4);
+
+      // 4. Silence (7.5 to 8.4): the thin rotli trembles; nothing else moves.
+      tl.to("#thin", { rotation: 0.9, duration: 0.09, ease: "sine.inOut", yoyo: true, repeat: 7, transformOrigin: "20% 100%" }, 7.55);
+
+      // 5. Pan to Kerala: thick, opaque, steady.
+      tl.to("#world", { scale: 1.14, x: -36, y: 6, duration: 1.1, ease: "power3.inOut" }, 8.15);
+      tl.fromTo("#tag-kerala", { y: -60, rotation: 9, opacity: 0, transformOrigin: "88% 6%" },
+        { y: 0, rotation: 2, opacity: 1, duration: 0.7, ease: "elastic.out(1, 0.55)" }, 8.4);
+
+      // 6. Hold, then a slow pull back so both rotlis sit side by side for the last beat.
+      tl.to("#world", { scale: 1.0, x: 0, y: 0, duration: 1.2, ease: "sine.inOut" }, 9.55);
+
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,495 @@
+{
+ "shots": [
+  {
+   "id": "s01",
+   "lines": [
+    "l1",
+    "l2"
+   ],
+   "technique": "layers",
+   "direction": {
+    "movement": "the brass dial holds still while dust drifts",
+    "light": "cold lamp from the top left",
+    "camera": "slow push in on the dial",
+    "sound": "low hum and one click"
+   },
+   "scene": "A brass counter dial reading 543 on a dark parliament desk, shallow depth of field",
+   "key": "green",
+   "layers": [
+    {
+     "id": "dial",
+     "isolate": "the brass dial in the centre",
+     "depth": 0.6,
+     "enter": {
+      "type": "rise",
+      "at": {
+       "line": "l1",
+       "frac": 0
+      },
+      "dur": 0.9
+     },
+     "moves": [
+      {
+       "at": {
+        "line": "l1",
+        "word": 5
+       },
+       "dur": 0.5,
+       "x": 0,
+       "y": -20,
+       "scale": 1.05,
+       "rotate": 0,
+       "opacity": 1,
+       "ease": "power2.out"
+      }
+     ],
+     "idle": "tremble"
+    }
+   ],
+   "camera": [
+    {
+     "at": {
+      "line": "l1",
+      "frac": 0
+     },
+     "zoom": 1.15,
+     "fx": 540,
+     "fy": 900,
+     "dur": 6,
+     "ease": "none"
+    }
+   ],
+   "lights": [
+    {
+     "type": "glow",
+     "at": {
+      "line": "l1",
+      "word": 4
+     },
+     "dur": 0.6,
+     "x": 540,
+     "y": 900,
+     "r": 300,
+     "color": "#ffdc8c",
+     "to": 1
+    }
+   ],
+   "labels": [
+    {
+     "id": "n1",
+     "style": "number",
+     "text": "543",
+     "sub": "seats",
+     "x": 70,
+     "y": 1000,
+     "w": 430,
+     "at": {
+      "line": "l1",
+      "word": 3,
+      "offset": 0.1
+     },
+     "dur": 3,
+     "countFrom": 0,
+     "factIds": [
+      "F1"
+     ]
+    },
+    {
+     "id": "n2",
+     "style": "tag",
+     "text": "1971",
+     "x": 70,
+     "y": 200,
+     "w": 300,
+     "at": {
+      "line": "l2",
+      "word": 0
+     },
+     "dur": 2.5,
+     "factIds": [
+      "F2"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "click",
+     "at": {
+      "line": "l1",
+      "word": 5
+     },
+     "gain": 1
+    }
+   ],
+   "transition": "cut"
+  },
+  {
+   "id": "s02",
+   "lines": [
+    "l3",
+    "l4"
+   ],
+   "technique": "data",
+   "direction": {
+    "movement": "two bars grow one after another",
+    "light": "flat and dark",
+    "camera": "a slow pull back",
+    "sound": "a stamp on the tall bar"
+   },
+   "scene": "A plain dark ground with a faint outline of India",
+   "labels": [
+    {
+     "id": "n1",
+     "style": "title",
+     "text": "People per MP",
+     "x": 90,
+     "y": 160,
+     "w": 900,
+     "at": {
+      "line": "l3",
+      "word": 0
+     },
+     "dur": 4
+    }
+   ],
+   "marks": [
+    {
+     "id": "m1",
+     "type": "bars",
+     "x": 110,
+     "y": 420,
+     "w": 860,
+     "h": 500,
+     "at": {
+      "line": "l3",
+      "word": 2
+     },
+     "dur": 3,
+     "items": [
+      {
+       "name": "1971",
+       "value": 10,
+       "text": "10 lakh",
+       "factIds": [
+        "F4"
+       ]
+      },
+      {
+       "name": "Today",
+       "value": 25,
+       "text": "25 lakh",
+       "hero": true,
+       "factIds": [
+        "F5"
+       ]
+      }
+     ]
+    }
+   ],
+   "camera": [
+    {
+     "at": {
+      "line": "l3",
+      "frac": 0
+     },
+     "zoom": 1.08,
+     "fx": 540,
+     "fy": 900,
+     "dur": 6
+    }
+   ],
+   "sfx": [
+    {
+     "name": "stamp",
+     "at": {
+      "line": "l4",
+      "word": 5
+     },
+     "gain": 1
+    },
+    {
+     "name": "hush",
+     "at": {
+      "line": "l3",
+      "word": 0
+     },
+     "dur": 0.5
+    }
+   ],
+   "transition": "whip"
+  },
+  {
+   "id": "s03",
+   "lines": [
+    "l5",
+    "l6"
+   ],
+   "technique": "layers",
+   "direction": {
+    "movement": "a paper map tilts so the south slides under the north",
+    "light": "warm window light",
+    "camera": "a slow drift to the right",
+    "sound": "paper rustle then a tick"
+   },
+   "scene": "A cut-paper map of India on a wooden desk by a window, the south smaller than the north",
+   "key": "magenta",
+   "layers": [
+    {
+     "id": "map",
+     "isolate": "the paper map of India",
+     "depth": 0.5,
+     "enter": {
+      "type": "fade",
+      "at": {
+       "line": "l5",
+       "frac": 0
+      },
+      "dur": 0.8
+     },
+     "moves": [
+      {
+       "at": {
+        "line": "l5",
+        "word": 3
+       },
+       "dur": 0.8,
+       "x": 30,
+       "y": 10,
+       "scale": 1.04,
+       "rotate": 2,
+       "opacity": 1,
+       "ease": "power2.inOut"
+      }
+     ],
+     "idle": "float"
+    }
+   ],
+   "camera": [
+    {
+     "at": {
+      "line": "l5",
+      "frac": 0
+     },
+     "zoom": 1.12,
+     "fx": 540,
+     "fy": 900,
+     "dur": 7
+    }
+   ],
+   "labels": [
+    {
+     "id": "n1",
+     "style": "tag",
+     "kicker": "UNTIL",
+     "text": "2026",
+     "x": 70,
+     "y": 1000,
+     "w": 430,
+     "at": {
+      "line": "l6",
+      "word": 1
+     },
+     "dur": 3,
+     "factIds": [
+      "F3"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "rustle",
+     "at": {
+      "line": "l5",
+      "word": 1
+     },
+     "gain": 1
+    },
+    {
+     "name": "tick",
+     "at": {
+      "line": "l6",
+      "word": 3
+     },
+     "gain": 1
+    }
+   ],
+   "transition": "fade"
+  },
+  {
+   "id": "s04",
+   "lines": [
+    "l7",
+    "l8"
+   ],
+   "technique": "data",
+   "direction": {
+    "movement": "a note card slides in with each view",
+    "light": "flat and cool",
+    "camera": "a locked off frame",
+    "sound": "a soft whoosh between the cards"
+   },
+   "scene": "A plain dark ground with a faint outline of India",
+   "labels": [
+    {
+     "id": "n1",
+     "style": "title",
+     "text": "Two views",
+     "x": 90,
+     "y": 300,
+     "w": 900,
+     "at": {
+      "line": "l7",
+      "word": 0
+     },
+     "dur": 4
+    },
+    {
+     "id": "n2",
+     "style": "note",
+     "text": "The north gains seats",
+     "x": 90,
+     "y": 700,
+     "w": 900,
+     "at": {
+      "line": "l7",
+      "word": 3
+     },
+     "dur": 3
+    },
+    {
+     "id": "n3",
+     "style": "note",
+     "text": "The south says keep the freeze",
+     "x": 90,
+     "y": 950,
+     "w": 900,
+     "at": {
+      "line": "l8",
+      "word": 1
+     },
+     "dur": 3
+    }
+   ],
+   "camera": [
+    {
+     "at": {
+      "line": "l7",
+      "frac": 0
+     },
+     "zoom": 1.05,
+     "fx": 540,
+     "fy": 900,
+     "dur": 6
+    }
+   ],
+   "sfx": [
+    {
+     "name": "whoosh",
+     "at": {
+      "line": "l7",
+      "word": 3
+     },
+     "gain": 1
+    }
+   ],
+   "transition": "cut"
+  },
+  {
+   "id": "s05",
+   "lines": [
+    "l9",
+    "l10"
+   ],
+   "technique": "layers",
+   "direction": {
+    "movement": "the dial returns and ticks toward zero",
+    "light": "the cold lamp again, dimmer",
+    "camera": "a slow pull back from the dial",
+    "sound": "a last tick, then silence"
+   },
+   "scene": "The brass counter dial on the dark parliament desk, the lamp dimmer",
+   "key": "green",
+   "layers": [
+    {
+     "id": "dial",
+     "isolate": "the brass dial in the centre",
+     "depth": 0.6,
+     "enter": {
+      "type": "fade",
+      "at": {
+       "line": "l9",
+       "frac": 0
+      },
+      "dur": 0.8
+     },
+     "moves": [
+      {
+       "at": {
+        "line": "l10",
+        "word": 1
+       },
+       "dur": 0.6,
+       "x": 0,
+       "y": 10,
+       "scale": 0.97,
+       "rotate": 0,
+       "opacity": 1,
+       "ease": "power2.out"
+      }
+     ],
+     "idle": "sway"
+    }
+   ],
+   "camera": [
+    {
+     "at": {
+      "line": "l9",
+      "frac": 0
+     },
+     "zoom": 1.18,
+     "fx": 540,
+     "fy": 900,
+     "dur": 7
+    }
+   ],
+   "labels": [
+    {
+     "id": "n1",
+     "style": "number",
+     "text": "543",
+     "sub": "seats",
+     "x": 70,
+     "y": 1000,
+     "w": 430,
+     "at": {
+      "line": "l10",
+      "word": 0
+     },
+     "dur": 3,
+     "factIds": [
+      "F1"
+     ]
+    }
+   ],
+   "sfx": [
+    {
+     "name": "tick",
+     "at": {
+      "line": "l10",
+      "word": 1
+     },
+     "gain": 1
+    },
+    {
+     "name": "hush",
+     "at": {
+      "line": "l10",
+      "frac": 0.8
+     },
+     "dur": 0.6
+    }
+   ],
+   "transition": "fade"
+  }
+ ]
+}

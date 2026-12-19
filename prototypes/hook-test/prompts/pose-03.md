@@ -1,0 +1,2 @@
+The dough is now a thick disc about 35% of the frame width; the belan is at the bottom edge of the disc, mid-stroke.
+Same top-down camera, same framing, same floured dark steel counter, same lighting and same layered cut-paper diorama style as the attached reference (paper hands with a thin red thread on one wrist, kraft and tissue paper, crisp hand-cut edges, soft drop shadows). This is ONE frame of a stop-motion sequence: keep the camera and counter identical, only the dough and belan change. 9:16 portrait. NO text.

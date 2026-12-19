@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>Hook A: stop-motion poses</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=block" />
+    <link rel="stylesheet" href="shared.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>.pose { opacity: 0; } #p01 { opacity: 1; }</style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="4.8">
+      <div id="world" class="full">
+        <img id="p01" class="full pose" src="assets/pose-01.png" alt="" />
+        <img id="p02" class="full pose" src="assets/pose-02.png" alt="" />
+        <img id="p03" class="full pose" src="assets/pose-03.png" alt="" />
+        <img id="p04" class="full pose" src="assets/pose-04.png" alt="" />
+        <img id="p05" class="full pose" src="assets/pose-05.png" alt="" />
+        <img id="p06" class="full pose" src="assets/pose-06.png" alt="" />
+        <img id="p07" class="full pose" src="assets/pose-07.png" alt="" />
+        <img id="p08" class="full pose" src="assets/pose-08.png" alt="" />
+        <img id="p09" class="full pose" src="assets/pose-09.png" alt="" />
+        <img id="p10" class="full pose" src="assets/pose-10.png" alt="" />
+        <img id="p12" class="full pose" src="assets/pose-12.png" alt="" />
+        <div id="puffs" class="full"></div>
+      </div>
+      <div id="caption"><div class="l1">Your vote,</div><div class="l2">if you live in <span class="accent">Bihar.</span></div></div>
+      <audio id="mix" src="assets/mix.wav" data-start="0" data-duration="4.8" data-track-index="1"></audio>
+    </div>
+    <script src="shared.js"></script>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const seq = [["p01", 0], ["p02", 0.25], ["p03", 0.5], ["p04", 0.75], ["p05", 1.0], ["p06", 1.25], ["p07", 1.5], ["p08", 1.75], ["p09", 2.0], ["p10", 2.12], ["p12", 2.6]];
+      seq.forEach(([id, t], i) => {
+        if (i > 0) tl.set("#" + seq[i - 1][0], { opacity: 0 }, t);
+        // stop-motion boil: each pose sits a few pixels off
+        tl.set("#" + id, { opacity: 1, x: (rnd() - 0.5) * 6, y: (rnd() - 0.5) * 6, rotation: (rnd() - 0.5) * 0.4 }, t);
+      });
+      tl.fromTo("#world", { scale: 1.0 }, { scale: 1.06, duration: 2.0, ease: "sine.in" }, 0);
+      addShake(tl, 2.02);
+      addPuff(tl, 540, 860, 2.05);
+      tl.to("#world", { scale: 1.02, duration: 1.8, ease: "sine.out" }, 2.3);
+      addCaption(tl);
+      window.__timelines["main"] = tl;
+    </script>
+  </body>
+</html>

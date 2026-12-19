@@ -1,0 +1,25 @@
+{
+  "facts": [
+    { "id": "F1", "claim": "The Lok Sabha has 543 elected seats.", "numbers": ["543"], "confidence": "high",
+      "sources": [{ "url": "https://example.org/lok-sabha", "quote": "The Lok Sabha has 543 elected members." }] },
+    { "id": "F2", "claim": "Seats were frozen to the 1971 census by the 42nd Amendment in 1976.", "numbers": ["1971", "1976"], "confidence": "high",
+      "sources": [{ "url": "https://example.org/freeze", "quote": "The 42nd Amendment froze seat allocation on the 1971 census." }] },
+    { "id": "F3", "claim": "The 84th Amendment extended the freeze until the first census after 2026.", "numbers": ["2026"], "confidence": "high",
+      "sources": [{ "url": "https://example.org/freeze", "quote": "The freeze now lasts until the first census after 2026." }] },
+    { "id": "F4", "claim": "The average MP represented about 10 lakh people in 1971.", "numbers": ["10 lakh"], "confidence": "medium",
+      "sources": [{ "url": "https://example.org/population", "quote": "In 1971 an MP represented about ten lakh people." }] },
+    { "id": "F5", "claim": "The average MP now represents about 25 lakh people.", "numbers": ["25 lakh"], "confidence": "high",
+      "sources": [{ "url": "https://example.org/population", "quote": "Today the average MP speaks for about 25 lakh people." }] },
+    { "id": "F6", "claim": "Southern states grew more slowly than northern states since 1971.", "numbers": [], "confidence": "high",
+      "sources": [{ "url": "https://example.com/growth", "quote": "Population growth in the south has been markedly slower." }] },
+    { "id": "F7", "claim": "A redraw by population would give the north more seats and the south fewer relative to its share.", "numbers": [], "confidence": "medium",
+      "sources": [{ "url": "https://example.org/redraw", "quote": "A pure population formula would shift seats north." }] },
+    { "id": "F8", "claim": "Southern leaders have asked for the freeze to continue.", "numbers": [], "confidence": "medium",
+      "sources": [{ "url": "https://example.com/south", "quote": "Several southern chief ministers want the freeze extended." }] }
+  ],
+  "views": [
+    { "who": "Southern state governments", "position": "Keep the freeze, because slower growth should not cost them seats.", "url": "https://example.com/south" },
+    { "who": "Population-parity advocates", "position": "One person, one vote means seats should follow population.", "url": "https://example.org/redraw" }
+  ],
+  "mustSay": ["F1", "F2", "F5"]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "The Number That Stopped",
+  "lines": [
+    { "id": "l1", "text": "Parliament has five hundred forty three seats, and the count is stuck.", "factIds": ["F1"], "delivery": "flat, almost amused" },
+    { "id": "l2", "text": "In nineteen seventy one, India froze it. Nineteen seventy six wrote the freeze into law.", "factIds": ["F2"], "delivery": "matter of fact, then a beat" },
+    { "id": "l3", "text": "Back then, one MP spoke for about ten lakh people.", "factIds": ["F4"], "delivery": "slower, let the number land" },
+    { "id": "l4", "text": "Today, the average MP speaks for about twenty five lakh.", "factIds": ["F5"], "delivery": "quiet, a little stunned" },
+    { "id": "l5", "text": "Why the gap? The south grew slowly. The north did not.", "factIds": ["F6"], "delivery": "curious, quicker" },
+    { "id": "l6", "text": "The freeze lasts until the first census after twenty twenty six.", "factIds": ["F3"], "delivery": "steady, setting the clock" },
+    { "id": "l7", "text": "A redraw by population would move seats north, say analysts.", "factIds": ["F7"], "delivery": "serious, no rush" },
+    { "id": "l8", "text": "Southern leaders say keep the freeze.", "factIds": ["F8"], "delivery": "firm, short" },
+    { "id": "l9", "text": "So who loses a seat, and who gains one?", "factIds": [], "delivery": "a pause before the question" },
+    { "id": "l10", "text": "Five hundred forty three seats. The deal runs out soon.", "factIds": ["F1"], "delivery": "low, final" }
+  ],
+  "caption": "India froze its seat count in 1971. The freeze ends after 2026."
+}

@@ -1,0 +1,17 @@
+{
+ "conceptId": "C07",
+ "name": "cut paper",
+ "style": "layered cut-paper diorama",
+ "palette": [
+  "#0d1028",
+  "#f1e3c3",
+  "#d98a3a",
+  "#b3261e",
+  "#5b4a3d"
+ ],
+ "font": "Courier Prime",
+ "ref": "frames/peak-C07.png",
+ "peak": "",
+ "hook": "",
+ "end": ""
+}
