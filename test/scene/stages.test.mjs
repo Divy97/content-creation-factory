@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { copyFileSync, existsSync, readFileSync, statSync } from "node:fs";
 import { before, test } from "node:test";
 import { cut } from "../../scripts/run/cuts.mjs";
 import { next } from "../../scripts/run/runner.mjs";
+import { hashInputs } from "../../scripts/run/store.mjs";
 import { directionProblems } from "../../scripts/scene/directing.mjs";
 import { probe } from "../../scripts/scene/media.mjs";
 import { fixture, hyperframesReady, miniRun, MINI_SCRIPT, MINI_SHOTS, timingFor } from "./helpers.mjs";
@@ -186,4 +187,16 @@ test("the direction gate refuses a shot that opens on an empty background", () =
     data.marks[0].at = { line: "l2", word: 7 };
   });
   assert.match(late, /^s02: opens on an empty background/);
+});
+
+test("a picture made again under the same name makes the build stale", async () => {
+  const run = await miniRun();
+  const inputs = async () => {
+    const stage = (await import("../../scripts/stages/build.mjs")).default(cut(run, "draft"));
+    return hashInputs(run, stage);
+  };
+  const before = await inputs();
+  assert.equal(await inputs(), before, "nothing changed, nothing is stale");
+  copyFileSync(run.path("cuts/draft/assets/s02.plate.png"), run.path("cuts/draft/assets/s01.plate.png"));
+  assert.notEqual(await inputs(), before);
 });

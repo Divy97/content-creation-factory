@@ -1,9 +1,11 @@
 // Image generation through `codex exec` on a ChatGPT login, no API key.
-// Every job runs in its own temporary folder, so parallel jobs never see each other's files.
+// Every job runs in its own temporary folder. Codex also keeps every picture of every session under
+// <codex home>/generated_images/<session id>/, and a job has been seen copying a parallel job's picture from there.
+// So the picture is taken from the job's own session folder, never on the word of the model that copied it.
 import { spawn, execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { probeSize, toPng } from './pixels.mjs';
@@ -49,12 +51,51 @@ function firstListed(json) {
   }
 }
 
+/** The session id codex prints in its header, before the prompt. */
+export const sessionOf = (head) => head.match(/^session id:\s*([0-9a-f][0-9a-f-]{20,})\s*$/im)?.[1] ?? null;
+
+const pictureStore = () => join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'generated_images');
+
+/**
+ * This job's picture: from its own session folder, or, when codex kept none there, the one in the job folder
+ * as long as it is not a copy of another session's picture.
+ */
+export async function ownPicture({ dir, session, startedAt, refHashes, store = pictureStore() }) {
+  if (session) {
+    const mine = await findOutput(join(store, session), startedAt, refHashes).catch(() => ({ file: null }));
+    if (mine.file) return mine;
+  }
+  const { file } = await findOutput(dir, startedAt, refHashes);
+  if (file && (await isForeign(file, store, session))) return { file: null, foreign: true };
+  return { file };
+}
+
+async function isForeign(file, store, session) {
+  const { size } = await stat(file);
+  let hash;
+  for (const other of await readdir(store).catch(() => [])) {
+    if (other === session) continue;
+    for (const name of await readdir(join(store, other)).catch(() => [])) {
+      const f = join(store, other, name);
+      const st = await stat(f).catch(() => null);
+      if (st?.size !== size) continue;
+      hash ??= await sha(file);
+      if ((await sha(f)) === hash) return true;
+    }
+  }
+  return false;
+}
+
 export function runCodex(args, prompt, cwd, timeoutMs, bin = 'codex') {
   return new Promise((resolveRun) => {
     const p = spawn(bin, args, { cwd, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
     live.add(p);
     let tail = '';
-    const keep = (d) => { tail = (tail + d).slice(-2000); };
+    let head = '';
+    const keep = (d) => {
+      tail = (tail + d).slice(-2000);
+      if (head.length < 4000) head += d;
+    };
     p.stdout.on('data', keep);
     p.stderr.on('data', keep);
     let timedOut = false;
@@ -63,7 +104,7 @@ export function runCodex(args, prompt, cwd, timeoutMs, bin = 'codex') {
       try { process.kill(-p.pid, 'SIGKILL'); } catch {}
     }, timeoutMs);
     p.on('error', (e) => { clearTimeout(timer); live.delete(p); resolveRun({ code: -1, tail: e.message, timedOut }); });
-    p.on('close', (code) => { clearTimeout(timer); live.delete(p); resolveRun({ code, tail, timedOut }); });
+    p.on('close', (code) => { clearTimeout(timer); live.delete(p); resolveRun({ code, tail, timedOut, session: sessionOf(head) }); });
     p.stdin.on('error', () => {});
     p.stdin.end(prompt);
   });
@@ -105,12 +146,12 @@ export async function generate({ prompt, refs = [], out, timeoutMs = 300_000, re
     const startedAt = Date.now();
     try {
       const r = await runCodex(args, full, dir, timeoutMs);
-      const { file } = await findOutput(dir, startedAt, refHashes);
+      const { file, foreign } = await ownPicture({ dir, session: r.session, startedAt, refHashes });
       if (file) {
         await toPng(file, out);
         return;
       }
-      why = r.timedOut ? `timed out after ${Math.round(timeoutMs / 1000)} s` : `codex exited ${r.code} without a portrait image: ${String(r.tail).replace(/\s+/g, ' ').slice(-240)}`;
+      why = foreign ? "codex saved a picture that belongs to another session" : r.timedOut ? `timed out after ${Math.round(timeoutMs / 1000)} s` : `codex exited ${r.code} without a portrait image: ${String(r.tail).replace(/\s+/g, ' ').slice(-240)}`;
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

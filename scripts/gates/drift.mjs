@@ -127,7 +127,10 @@ export async function measureDrift(refFile, file) {
   return { shiftX: f.tx / W, shiftY: f.ty / W, scale: 1 + f.e, inliers: f.inliers, patches: obs.length };
 }
 
-export const DRIFT_LIMITS = { shift: 0.006, scale: 0.01, minInliers: 6 };
+// `minShare` is how much of the textured background must line up. Two shots of one film share paper, palette and props,
+// so a picture of the wrong shot can line up on a few patches: one got through with 12 of 54 (0.22). The lowest
+// right pose on file scores 0.32. Other wrong shots score up to 0.47, so this is a backstop, not proof.
+export const DRIFT_LIMITS = { shift: 0.006, scale: 0.01, minInliers: 6, minShare: 0.27 };
 export const PLATE_LIMITS = { shift: 0.01, scale: 0.015, minInliers: 6 };
 
 /** [] when `file` shares the camera of `refFile`, else the reasons, written to go into a prompt. */
@@ -137,7 +140,7 @@ export async function checkDrift(refFile, file, limits = DRIFT_LIMITS) {
 }
 
 export function driftReasons(m, limits = DRIFT_LIMITS) {
-  if (m.inliers < limits.minInliers) return ['the framing does not match the reference: too little of the background lines up'];
+  if (m.inliers < limits.minInliers || m.inliers < (limits.minShare ?? 0) * m.patches) return ['the framing does not match the reference: too little of the background lines up'];
   const out = [];
   const shift = Math.hypot(m.shiftX, m.shiftY);
   if (shift > limits.shift) {

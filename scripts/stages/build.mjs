@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { shots as validateShots } from "../run/validate.mjs";
-import { cutPaths, readCut } from "../scene/cutdata.mjs";
+import { buildInputs, readCut } from "../scene/cutdata.mjs";
 import { checkProject } from "../scene/hyperframes.mjs";
 import { artProblems, writeProject } from "../scene/project.mjs";
 import { CEILING, TARGET } from "../audio/mix.mjs";
@@ -25,7 +25,7 @@ export default function build(cut) {
     id: `build:${cut.id}`,
     kind: "script",
     version: 1,
-    inputs: (run) => Object.values(cutPaths(run, cut)).filter(Boolean),
+    inputs: (run) => buildInputs(run, cut),
     outputs: () => [project, `${cut.dir}/build.json`],
     async run(run, { log }) {
       const data = readCut(run, cut);

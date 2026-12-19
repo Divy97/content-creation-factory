@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { checkDrift, measureDrift } from './drift.mjs';
+import { checkDrift, driftReasons, measureDrift } from './drift.mjs';
 
 const pose = (n) => fileURLToPath(new URL(`../../test/fixtures/images/pose-${n}.jpg`, import.meta.url));
 
@@ -21,4 +21,10 @@ test('an identical image has no drift', async () => {
   const m = await measureDrift(pose('01'), pose('01'));
   assert.ok(Math.abs(m.shiftX) + Math.abs(m.shiftY) < 0.001);
   assert.ok(Math.abs(m.scale - 1) < 0.001);
+});
+
+test('a picture of another shot in the same world is refused, even when a few patches line up', () => {
+  const still = { shiftX: 0.0005, shiftY: 0.0008, scale: 0.997 };
+  assert.match(driftReasons({ ...still, inliers: 12, patches: 54 }).join(), /framing does not match/);
+  assert.deepEqual(driftReasons({ ...still, inliers: 32, patches: 73 }), []);
 });
