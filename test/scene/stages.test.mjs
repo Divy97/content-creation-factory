@@ -171,3 +171,19 @@ test("direction, critique and revise gate their files and merge the two critics"
   assert.equal(unchanged.status, "tasks", "a revision that changes nothing is refused");
   assert.match(readFileSync(unchanged.tasks[0].prompt, "utf8"), /unchanged, but the critic said/);
 });
+
+test("the direction gate refuses a shot that opens on an empty background", () => {
+  const timing = timingFor(MINI_SCRIPT, [0.3, 4.6]);
+  const check = (edit) => {
+    const data = structuredClone(MINI_SHOTS);
+    edit(data.shots);
+    return directionProblems(data, { script: MINI_SCRIPT, timing }).filter((r) => /empty background/.test(r)).join();
+  };
+  assert.equal(check(() => {}), "");
+  assert.match(check(([hook]) => (hook.layers[0].enter = { type: "rise", at: { line: "l1", word: 0 }, dur: 0.8 })), /^s01: opens on an empty background/);
+  const late = check(([, data]) => {
+    data.labels = [{ ...data.labels[0], at: { line: "l2", word: 7 } }];
+    data.marks[0].at = { line: "l2", word: 7 };
+  });
+  assert.match(late, /^s02: opens on an empty background/);
+});

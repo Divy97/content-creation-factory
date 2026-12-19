@@ -90,7 +90,27 @@ test("the cut-out reader finds the pivot where a cut-out meets the frame edge", 
 const poseList = (ats) => ats.map((at, i) => ({ id: `p${i + 1}`, at }));
 const STEP = POSE.hold + POSE.fade;
 
-test("poses are held and dissolve into each other, never closer than a hold plus a dissolve", () => {
+test("poses swap with a hard cut by default, so two pictures are never on screen at once", () => {
+  const poses = planPoses(poseList([0, 2, 4]), { start: 0, end: 6 });
+  for (const t of [1.99, 2, 2.01, 2.1, 4, 4.05]) {
+    assert.deepEqual(globalThis.Factory.poseMix(poses, t).filter((v) => v > 0), [1], `one solid pose at ${t} s`);
+  }
+});
+
+test("a layer that does not enter is there from the first frame, even when anchored to the first word", () => {
+  const line = timing.lines[0];
+  const at = (type, word) => {
+    const layer = { id: "x", enter: { type, at: { line: line.id, word } } };
+    const first = { ...shots[0], technique: "layers", poses: [], layers: [layer] };
+    return makePlan({ shots: [first, ...shots.slice(1)], timing }).shots[0].layers[0].enter.at;
+  };
+  assert.ok(line.words[0].s > 0, "the voice starts after the picture");
+  assert.equal(at("none", 0), 0);
+  assert.equal(at("rise", 0), Math.round(line.words[0].s * 1000) / 1000, "a layer that enters keeps its beat");
+  assert.ok(at("none", line.words.length - 1) > 0.6, "a layer meant to appear later still does");
+});
+
+test("poses are held, never closer than a hold", () => {
   const out = planPoses(poseList([0, 0.1, 0.2, 0.3]), { start: 0, end: 6 });
   assert.equal(out.length, 4);
   assert.equal(out[0].at, 0);
@@ -111,7 +131,7 @@ test("the first pose shows from the start of the shot", () => {
 test("too many poses for the shot drop evenly spaced middle ones and keep the first and last", () => {
   const poses = poseList([0, 0.3, 0.6, 0.9, 1.2, 1.5, 1.8, 2.1, 2.4]);
   const out = planPoses(poses, { start: 0, end: 2.5 });
-  // 2.5 s holds three poses: hold 0.5 + two more at 0.8 s each = 2.1 s.
+  // 2.5 s holds three poses of at least 0.7 s each.
   assert.deepEqual(out.map((p) => p.id), ["p1", "p5", "p9"]);
   for (let i = 1; i < out.length; i++) assert.ok(out[i].at - out[i - 1].at >= STEP - 1e-9);
   assert.ok(2.5 - out.at(-1).at >= POSE.hold - 1e-9);
@@ -131,7 +151,7 @@ test("hold and dissolve can be set", () => {
   assert.ok(out.every((p) => p.fade === 0.5));
 });
 
-test("the plan carries the dissolve on every pose and moves the camera of a pose shot that has none", () => {
+test("the plan carries the swap on every pose and moves the camera of a pose shot that has none", () => {
   const still = shots.map((x) => (x.technique === "stopmotion" ? { ...x, camera: [] } : x));
   const plan = makePlan({ shots: still, timing });
   const s = plan.shots.find((x) => x.technique === "stopmotion");

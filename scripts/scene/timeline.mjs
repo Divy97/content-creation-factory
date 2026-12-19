@@ -24,12 +24,19 @@ export function voiceGaps(timing, seconds, min = 0.3) {
   return edges.slice(1).flatMap((next, i) => (next.s - edges[i].e >= min ? [[round(edges[i].e), round(next.s)]] : []));
 }
 
-// A stop-motion pose is shown solid for at least `hold` seconds, and dissolves into the next over `fade`.
-export const POSE = { hold: 0.5, fade: 0.3 };
+// A stop-motion pose is shown solid for at least `hold` seconds and then swaps to the next in one frame. Poses are
+// separate pictures, so a dissolve (`fade` above 0) shows two sets of hands at once and reads as a ghost.
+export const POSE = { hold: 0.7, fade: 0 };
+
+// A layer that does not enter is part of the opening picture. The first word starts a beat after the shot does, so an
+// anchor on that word would leave the frame empty until then.
+const OPENING = 0.6;
+/** When a layer's entrance starts. */
+export const enterStart = (type, at, start) => (type === "none" && at - start < OPENING ? start : at);
 
 /**
- * Poses of one shot with the timing that makes stop motion read as deliberate: each one dissolves in over `fade`
- * and is then held for `hold`. When the shot is too short for all of them, evenly spaced middle ones are dropped,
+ * Poses of one shot with the timing that makes stop motion read as deliberate: each one comes in over `fade`
+ * (0 is a hard swap) and is then held for `hold`. When the shot is too short for all of them, evenly spaced middle ones are dropped,
  * the first and last always stay. `poses` is sorted by `at`; the first pose shows from the start of the shot.
  */
 export function planPoses(poses, span, { hold = POSE.hold, fade = POSE.fade } = {}) {
@@ -60,7 +67,7 @@ function layerPlan(layer, shot, span, art) {
   return {
     id: layer.id,
     depth: clamp(layer.depth ?? 0.5, 0, 1),
-    enter: { ...enter, dur: Math.max(0.2, enter.dur) },
+    enter: { ...enter, at: enterStart(enter.type, enter.at, span.start), dur: Math.max(0.2, enter.dur) },
     moves: (layer.moves ?? []).map((m) => event(m, span, DUR.moves)).sort(inOrder),
     idle: layer.idle ?? "none",
     seed: seedOf(shot.id + layer.id),
