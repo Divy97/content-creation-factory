@@ -38,6 +38,13 @@ export function similarity(a, b, floor = KEEP) {
 }
 
 /** Tokens grouped into units. A run of number words or digits is one unit keyed by its value, so "five forty-three" meets "543". */
+const SCALE_WORDS = Object.fromEntries([
+  ...['lakh', 'lakhs', 'लाख', 'લાખ'].map((w) => [w, 1e5]),
+  ...['crore', 'crores', 'करोड', 'करोड़', 'કરોડ'].map((w) => [w, 1e7]),
+].map(([w, v]) => [norm(w), v]));
+
+const PERCENT_WORDS = new Set(['percent', ...['प्रतिशत', 'फीसदी', 'फ़ीसदी', 'ટકા', 'ટકાવારી'].map(norm)]);
+
 function unitsOf(tokens) {
   const starts = [];
   let text = '';
@@ -63,7 +70,9 @@ function unitsOf(tokens) {
   for (let k = 0; k < units.length; k++) {
     const u = units[k], prev = merged.at(-1);
     const isNum = prev && /^\d/.test(prev.key);
-    if (isNum && u.key === 'percent') prev.to = u.to;
+    if (isNum && PERCENT_WORDS.has(u.key)) prev.to = u.to;
+    // "26 लाख" in the script and "26,00,000" from the recogniser are the same number.
+    else if (isNum && SCALE_WORDS[u.key] && /^\d+$/.test(prev.key)) { prev.key = String(Number(prev.key) * SCALE_WORDS[u.key]); prev.to = u.to; }
     else if (isNum && u.key === 'per' && units[k + 1]?.key === 'cent') { prev.to = units[k + 1].to; k++; }
     else merged.push({ ...u });
   }
