@@ -13,7 +13,7 @@ const live = new Set();
 process.on('exit', () => { for (const p of live) try { process.kill(-p.pid, 'SIGKILL'); } catch {} });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const sha = async (f) => createHash('sha256').update(await readFile(f)).digest('hex');
+export const sha = async (f) => createHash('sha256').update(await readFile(f)).digest('hex');
 
 let ready;
 /** { ok, model, reason }. Logged in, image_generation known, and a model to ask. Cached per process. */
@@ -49,9 +49,9 @@ function firstListed(json) {
   }
 }
 
-function runCodex(args, prompt, cwd, timeoutMs) {
+export function runCodex(args, prompt, cwd, timeoutMs, bin = 'codex') {
   return new Promise((resolveRun) => {
-    const p = spawn('codex', args, { cwd, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    const p = spawn(bin, args, { cwd, detached: true, stdio: ['pipe', 'pipe', 'pipe'] });
     live.add(p);
     let tail = '';
     const keep = (d) => { tail = (tail + d).slice(-2000); };
@@ -70,7 +70,7 @@ function runCodex(args, prompt, cwd, timeoutMs) {
 }
 
 /** The newest image this job wrote that is portrait, decodable, and not a copy of a reference. */
-async function findOutput(dir, startedAt, refHashes) {
+export async function findOutput(dir, startedAt, refHashes) {
   const names = (await readdir(dir)).filter((n) => /\.(png|jpe?g|webp)$/i.test(n));
   const found = [];
   for (const n of names) {
