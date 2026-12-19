@@ -20,6 +20,8 @@ const mime = (buf) => (buf[0] === 0xff ? 'image/jpeg' : 'image/png');
 export async function generate({ prompt, refs = [], out, retries = 2, timeoutMs = 300_000 }) {
   const key = await openrouterKey();
   if (!key) throw new Error('OpenRouter needs OPENROUTER_API_KEY or OPENROUTER_API_KEY_FILE.');
+  // A key with spaces or control characters makes fetch echo the header in its error.
+  if (!/^[\x21-\x7e]+$/.test(key)) throw new Error('The OpenRouter key has characters a key cannot have. Save it again.');
   const model = process.env.FACTORY_OPENROUTER_MODEL || DEFAULT_MODEL;
   const content = [{ type: 'text', text: prompt }];
   for (const r of refs) {
@@ -54,8 +56,8 @@ export async function generate({ prompt, refs = [], out, retries = 2, timeoutMs 
       return;
     } catch (e) {
       if (e.fatal) throw e;
-      why = e.name === 'TimeoutError' ? `timed out after ${Math.round(timeoutMs / 1000)} s` : String(e.message).slice(0, 160);
+      why = e.name === 'TimeoutError' ? `timed out after ${Math.round(timeoutMs / 1000)} s` : String(e.message).replaceAll(key, '***').slice(0, 160);
     }
   }
-  throw new Error(`OpenRouter image failed after ${retries + 1} tries: ${why}`);
+  throw new Error(`OpenRouter image failed after ${retries + 1} tries: ${why}`.replaceAll(key, '***'));
 }
