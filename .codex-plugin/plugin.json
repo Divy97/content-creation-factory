@@ -1,0 +1,17 @@
+{
+  "name": "factory",
+  "version": "0.1.0",
+  "description": "Turn a topic, a URL, or a summary into a judged-concept 2D vertical explainer video. Runs on your own Claude Code or Codex subscription.",
+  "author": { "name": "Divy" },
+  "license": "UNLICENSED",
+  "keywords": ["video", "explainer", "hyperframes", "reels", "content"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Factory",
+    "shortDescription": "Topic to a finished 2D vertical explainer video",
+    "longDescription": "Research a topic, generate and judge concepts, lock a look, write the script, voice it, and render a vertical 2D explainer with HyperFrames. Start with the setup skill.",
+    "developerName": "Divy",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"]
+  }
+}

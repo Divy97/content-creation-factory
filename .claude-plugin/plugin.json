@@ -1,0 +1,8 @@
+{
+  "name": "factory",
+  "version": "0.1.0",
+  "description": "Turn a topic, a URL, or a summary into a judged-concept 2D vertical explainer video. Runs on your own Claude Code or Codex subscription.",
+  "author": { "name": "Divy" },
+  "license": "UNLICENSED",
+  "keywords": ["video", "explainer", "hyperframes", "reels", "content"]
+}
