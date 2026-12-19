@@ -19,7 +19,7 @@ const tmp = () => mkdtempSync(join(tmpdir(), 'factory-img-'));
 
 test('FACTORY_FAKE picks the fake provider and a forced name is checked', async () => {
   assert.equal(await pickProvider({ FACTORY_FAKE: '1' }), 'fake');
-  await assert.rejects(pickProvider({ FACTORY_IMAGE_PROVIDER: 'dalle' }), /codex, gemini, or fake/);
+  await assert.rejects(pickProvider({ FACTORY_IMAGE_PROVIDER: 'dalle' }), /codex, agy, gemini, or fake/);
   assert.equal(await pickProvider({ FACTORY_IMAGE_PROVIDER: 'gemini' }), 'gemini');
 });
 
