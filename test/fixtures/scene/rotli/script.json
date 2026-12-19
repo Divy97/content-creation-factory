@@ -1,0 +1,45 @@
+{
+ "title": "Rolled thin in Bihar",
+ "caption": "Same Parliament, thinner slice.",
+ "lines": [
+  {
+   "id": "l1",
+   "text": "This is your vote, if you live in Bihar.",
+   "factIds": [],
+   "delivery": ""
+  },
+  {
+   "id": "l2",
+   "text": "Now hold them up to the light.",
+   "factIds": [],
+   "delivery": ""
+  },
+  {
+   "id": "l3",
+   "text": "In Bihar, one MP will speak for about 22 lakh people.",
+   "factIds": [
+    "F1",
+    "F2"
+   ],
+   "delivery": ""
+  },
+  {
+   "id": "l4",
+   "text": "In Kerala, about 12.",
+   "factIds": [
+    "F1",
+    "F2"
+   ],
+   "delivery": ""
+  },
+  {
+   "id": "l5",
+   "text": "Both send one MP to Parliament. But yours is shared with ten lakh more people.",
+   "factIds": [
+    "F1",
+    "F2"
+   ],
+   "delivery": ""
+  }
+ ]
+}

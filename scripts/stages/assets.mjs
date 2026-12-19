@@ -4,7 +4,7 @@
 import { mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { rename } from 'node:fs/promises';
 import { checkDrift, PLATE_LIMITS } from '../gates/drift.mjs';
-import { imageReasons } from '../gates/image.mjs';
+import { imageReasons, IMAGE_LIMITS } from '../gates/image.mjs';
 import { checkKeyed } from '../gates/key.mjs';
 import { runJobs, sha, fileSha } from '../images/jobs.mjs';
 import { KEY_VERSION, keyFile } from '../images/key.mjs';
@@ -147,6 +147,8 @@ async function makeLayer(run, j, common) {
     await makeImage({
       ...common,
       out: raw,
+      // A sparse subject (thin steam) on a flat key colour is legitimate; checkKeyed judges the layer.
+      limits: { ...IMAGE_LIMITS, minStd: 0, minRange: 0 },
       check: keyAndCheck,
       commit: async (tmp) => { await rename(tmp, raw); await rename(tmpKeyed, out); },
     });
