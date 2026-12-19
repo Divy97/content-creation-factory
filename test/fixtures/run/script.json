@@ -1,0 +1,9 @@
+{
+  "title": "The Number That Stopped",
+  "lines": [
+    { "id": "l1", "text": "Parliament has five hundred forty three seats, and that number has not moved in fifty years.", "factIds": ["F1", "F2"], "delivery": "flat, almost amused" },
+    { "id": "l2", "text": "In nineteen seventy one, one MP spoke for ten lakh people. Today it is twenty five lakh.", "factIds": ["F4", "F5"], "delivery": "slower, let the numbers land" },
+    { "id": "l3", "text": "After twenty twenty six the freeze ends, and the south is afraid.", "factIds": ["F3", "F8"], "delivery": "quiet, then a beat of silence" }
+  ],
+  "caption": "India froze its seat count in 1971. The freeze ends after 2026."
+}

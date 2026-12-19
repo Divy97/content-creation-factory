@@ -1,0 +1,11 @@
+{
+  "judge": { "vendor": "openai", "model": "gpt-example", "crossVendor": true },
+  "ranking": [
+    { "id": "C01", "why": "The dial makes a frozen number visible in two seconds." },
+    { "id": "C02", "why": "The crowd shows scale without a chart." },
+    { "id": "C03", "why": "The clock carries the deadline." }
+  ],
+  "kills": [{ "id": "C04", "gate": "cliche", "why": "A tipping scale is the default image for fairness." }],
+  "verdict": "exceptional",
+  "missing": ""
+}

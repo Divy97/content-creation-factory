@@ -1,0 +1,16 @@
+{
+  "title": "वह संख्या जो रुक गई",
+  "lines": [
+    { "id": "l1", "text": "संसद में 543 सीटें हैं, और गिनती अटकी हुई है।", "factIds": ["F1"], "delivery": "flat, almost amused" },
+    { "id": "l2", "text": "1971 में भारत ने इसे रोक दिया। 1976 में यह रोक कानून बन गई।", "factIds": ["F2"], "delivery": "matter of fact, then a beat" },
+    { "id": "l3", "text": "तब एक सांसद करीब 10 लाख लोगों की आवाज़ था।", "factIds": ["F4"], "delivery": "slower, let the number land" },
+    { "id": "l4", "text": "आज औसत सांसद करीब 25 लाख लोगों की बात रखता है।", "factIds": ["F5"], "delivery": "quiet, a little stunned" },
+    { "id": "l5", "text": "फ़र्क़ क्यों? दक्षिण धीरे बढ़ा। उत्तर नहीं।", "factIds": ["F6"], "delivery": "curious, quicker" },
+    { "id": "l6", "text": "यह रोक 2026 के बाद की पहली जनगणना तक चलेगी।", "factIds": ["F3"], "delivery": "steady, setting the clock" },
+    { "id": "l7", "text": "विश्लेषक कहते हैं, आबादी से नया नक्शा बना तो सीटें उत्तर की ओर जाएँगी।", "factIds": ["F7"], "delivery": "serious, no rush" },
+    { "id": "l8", "text": "दक्षिण के नेता कहते हैं, रोक बनी रहे।", "factIds": ["F8"], "delivery": "firm, short" },
+    { "id": "l9", "text": "तो किसकी सीट जाएगी, और किसकी बढ़ेगी?", "factIds": [], "delivery": "a pause before the question" },
+    { "id": "l10", "text": "543 सीटें। यह समझौता जल्द ख़त्म होगा।", "factIds": ["F1"], "delivery": "low, final" }
+  ],
+  "caption": "भारत ने 1971 में सीटों की गिनती रोकी थी। यह रोक 2026 के बाद ख़त्म होती है।"
+}

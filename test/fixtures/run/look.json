@@ -1,0 +1,7 @@
+{
+  "looks": [
+    { "conceptId": "C01", "name": "cut paper", "style": "Layered cut paper, matte, soft shadows, dark navy ground", "palette": ["#0d1028", "#f2c14e", "#e4572e"], "font": "Courier Prime", "peak": "the dial ticks once", "hook": "a dial under a cold lamp", "end": "the dial beside a crowd" },
+    { "conceptId": "C02", "name": "gouache", "style": "Gouache on cream paper, visible brush, warm light", "palette": ["#f6ecd9", "#c8553d", "#2d4739"], "font": "Fraunces", "peak": "the crowd fills the frame", "hook": "ten people at a lectern", "end": "an empty lectern" },
+    { "conceptId": "C03", "name": "riso", "style": "Two-colour risograph, grainy overprint", "palette": ["#ff4d6d", "#1b1b3a"], "font": "Space Mono", "peak": "the clock hits zero", "hook": "a clock face", "end": "the clock restarts" }
+  ]
+}
