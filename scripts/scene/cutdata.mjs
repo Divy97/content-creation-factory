@@ -1,5 +1,6 @@
 import { dirname, join, basename } from "node:path";
 import { existsSync } from "node:fs";
+import { RUN_ACCOUNT } from "../account.mjs";
 import { baseLang } from "../run/cuts.mjs";
 
 /** The run-relative paths a build reads. A translated cut keeps the shots and art of the current cut. */
@@ -37,7 +38,7 @@ export function buildInputs(run, cut) {
   const p = cutPaths(run, cut);
   const map = run.exists(p.assets) ? run.json(p.assets) : {};
   const pictures = Object.values(map).map((v) => assetFile(run, cut, v)).filter(Boolean);
-  return [...Object.values(p).filter(Boolean), ...new Set(pictures)];
+  return [...Object.values(p).filter(Boolean), ...(run.exists(RUN_ACCOUNT) ? [RUN_ACCOUNT] : []), ...new Set(pictures)];
 }
 
 /** Everything the build needs, read once. `images` maps "<shot>.<part>" to an absolute file. */

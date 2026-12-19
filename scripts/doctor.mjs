@@ -3,6 +3,7 @@
 import { execFile } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { HYPERFRAMES_VERSION, MIN_NODE_MAJOR } from './versions.mjs';
+import { loadAccount } from './account.mjs';
 import { KEY_NAMES, loadKeys } from './keys.mjs';
 
 const TIMEOUT_MS = 2500;
@@ -87,6 +88,16 @@ function keyChecks(keys) {
     : need[name](setupKey(name)));
 }
 
+// Optional, so a missing name is never a warning.
+function checkAccount() {
+  try {
+    const name = loadAccount();
+    return ok('account', name ? `account name @${name}, shown at the end of each video` : 'account name not set (optional), videos end on "Follow for more"');
+  } catch (e) {
+    return warn('account', e.message, `node "${fileURLToPath(new URL('./account.mjs', import.meta.url))}" <name>`);
+  }
+}
+
 async function main() {
   let keys;
   let keyFileProblem = null;
@@ -109,6 +120,7 @@ async function main() {
     checkCodex(hasGemini),
     checkJudge().then((c) => [c]),
     [...(keyFileProblem ? [keyFileProblem] : []), ...keyChecks(keys)],
+    [checkAccount()],
   ]);
   const checks = groups.flat();
   const passed = checks.every((c) => c.status !== 'fail');

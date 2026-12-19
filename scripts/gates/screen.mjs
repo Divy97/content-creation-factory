@@ -8,6 +8,7 @@
 //                                                     node screen.mjs --shots <shots.json> --timing <timing.json>
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { runAccount, withAccount } from "../account.mjs";
 import { resolveAnchor } from "../scene/anchors.mjs";
 import { captionGroups } from "../scene/captions.mjs";
 import { shotSpans } from "../scene/timeline.mjs";
@@ -204,7 +205,7 @@ export function screenProblems(shots, timing) {
 /** The gate the direction and revise stages run. */
 export function checkScreen(run, cut) {
   if (!run.exists(cut.shots)) return [];
-  return screenProblems(run.json(cut.shots).shots, run.json(`${cut.voice}/timing.json`));
+  return screenProblems(withAccount(run.json(cut.shots).shots, runAccount(run)), run.json(`${cut.voice}/timing.json`));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

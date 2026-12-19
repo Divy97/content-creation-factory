@@ -198,6 +198,8 @@ Language stages come after every fix stage, and a language cut reads the current
 - `critique` runs two isolated tasks, `eyes` (pictures, no sound) and `ears` (words and sound plan, no pictures). They write `critique/eyes.json` and `critique/ears.json`. The stage merges them into `critique.json` (each note gains `by`) and `critique.md`. Each critic needs at least 3 notes.
 - `revise` is owned by F6 (`scripts/stages/revise.mjs`). It writes `cuts/final/shots.json` and fails when a shot named in a note is unchanged.
 
+- `scripts/account.mjs` keeps the creator's optional account name in `settings.json` beside the key file. `new` copies it into the run as `account.json`, which is an input of every build. The build and the screen gate add `@name` as the `sub` of the follow label in the last shot. No agent writes it, and the voice never says it.
+
 ## Fix
 
 `factory.mjs fix <run> <m:ss or seconds> "<instruction>"` is `scripts/run/fix.mjs`. It needs a finished video (`out/final.mp4` and the current cut's `build.json`) and no fix still open (a fix is open until `render:fix-N` is done).

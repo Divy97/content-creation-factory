@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { shots as validateShots } from "../run/validate.mjs";
+import { runAccount, withAccount } from "../account.mjs";
 import { buildInputs, readCut } from "../scene/cutdata.mjs";
 import { checkProject } from "../scene/hyperframes.mjs";
 import { artProblems, writeProject } from "../scene/project.mjs";
@@ -33,7 +34,7 @@ export default function build(cut) {
       if (problems.length) throw new Error(`shots.json is not buildable:\n${problems.join("\n")}`);
       const made = await writeProject({
         dir: run.path(project),
-        shots: data.shots,
+        shots: withAccount(data.shots, runAccount(run)),
         timing: data.timing,
         source: data.source,
         style: data.style,

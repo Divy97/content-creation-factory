@@ -37,6 +37,10 @@ node <plugin folder>/scripts/setup-key.mjs GEMINI_API_KEY
 
 `/factory:setup` prints the exact command with the real path. A key is read from the environment first, then from the key file. Set `FACTORY_CONFIG_DIR` to move the key file.
 
+## Account name
+
+Optional. `/factory:setup` asks for your Instagram or YouTube account name and shows it under "Follow for more" at the end of each new video. Change it with `node <plugin folder>/scripts/account.mjs <name>`, or remove it with `--clear`.
+
 ## Commands
 
 | Command | What it does |
