@@ -154,7 +154,8 @@ export function listenReasons(listen) {
   if (listen.clarity < 4) reasons.push(`${heard} A clarity of 4 or more is needed. Rewrite so a stranger gets it on one hearing`);
   if (isUnclear(listen.stake)) reasons.push(`${listen.clarity >= 4 ? heard + ' ' : ''}The cold viewer could not tell what is at stake for them. Say plainly, with no metaphor, who is affected and how, in your own words`);
   if (isUnclear(listen.metaphor)) reasons.push(`${listen.clarity >= 4 ? heard + ' ' : ''}The cold viewer could not tell what the metaphor stands for. Say out loud, once and early, what each part of the comparison is`);
-  for (const c of listen.confusing) reasons.push(`The cold viewer was confused at ${c.line}: ${c.why.trim()}. Rewrite that line, or the lines before it, so it needs no outside knowledge`);
+  // Every reader nitpicks a line or two. Confusions block only a script that failed above, as the list of what to fix.
+  if (reasons.length) for (const c of listen.confusing) reasons.push(`The cold viewer was confused at ${c.line}: ${c.why.trim()}. Rewrite that line, or the lines before it, so it needs no outside knowledge`);
   return reasons;
 }
 

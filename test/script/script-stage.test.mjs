@@ -163,7 +163,8 @@ test('listenReasons: a clear reader passes, and every kind of trouble is named',
   assert.equal(listenReasons({ ...goodListen, clarity: 4 }).length, 0, '4 passes');
   assert.match(listenReasons({ ...goodListen, stake: 'Unclear.' }).join(' '), /Seats in Parliament are frozen.*could not tell what is at stake/);
   assert.match(listenReasons({ ...goodListen, metaphor: ' unclear ' }).join(' '), /could not tell what the metaphor stands for/);
-  assert.match(listenReasons({ ...goodListen, confusing: [{ line: 'l2', why: 'what is a seat' }] }).join(' '), /confused at l2: what is a seat/);
+  assert.equal(listenReasons({ ...goodListen, confusing: [{ line: 'l2', why: 'what is a seat' }] }).length, 0, 'a clear reader may still nitpick');
+  assert.match(listenReasons({ ...goodListen, clarity: 3, confusing: [{ line: 'l2', why: 'what is a seat' }] }).join(' '), /confused at l2: what is a seat/);
   assert.equal(listenReasons({ ...goodListen, stake: 'Nobody is hurt, which is unclear to me' }).length, 0, 'only an answer that is just "unclear" counts');
 });
 
