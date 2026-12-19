@@ -36,12 +36,14 @@ async function probe() {
   }
 }
 
-const PREFERRED = 'gpt-6.3-astra';
+// The chat model only drives Codex's image tool, so the cheapest listed model makes the same pictures
+// and spends far less of the ChatGPT plan. Set FACTORY_CODEX_MODEL to force another.
+const PREFERRED = ['gpt-5.6-luna', 'gpt-6-luna', 'gpt-6.3-astra'];
 
 function firstListed(json) {
   try {
     const listed = JSON.parse(json).models.filter((m) => m.visibility === 'list').map((m) => m.slug);
-    return listed.includes(PREFERRED) ? PREFERRED : listed[0];
+    return PREFERRED.find((m) => listed.includes(m)) ?? listed[0];
   } catch {
     return undefined;
   }

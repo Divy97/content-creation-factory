@@ -287,7 +287,7 @@ Each live lane runs on its own worktree at the PR head. Drive through `control-c
 
 **Build.**
 
-- [ ] Write the provider registry in `scripts/images/providers.mjs` with one function, `generate({ prompt, refs, out })`. `codex.mjs` ports `prototypes/visual-test/gen.sh` with model `gpt-6.3-astra` and the `image_generation` feature. `gemini.mjs` calls the Gemini image model with `GEMINI_API_KEY`. The registry picks Codex when doctor reports it, else Gemini.
+- [ ] Write the provider registry in `scripts/images/providers.mjs` with one function, `generate({ prompt, refs, out })`. `codex.mjs` ports `prototypes/visual-test/gen.sh` with the cheapest listed model (`gpt-5.6-luna` first; `gpt-6.3-astra` was the prototype default) and the `image_generation` feature. `gemini.mjs` calls the Gemini image model with `GEMINI_API_KEY`. The registry picks Codex when doctor reports it, else Gemini.
 - [ ] Write `scripts/stages/styleframes.mjs`. It renders the picked concept's peak frame in three style candidates, then the hook and end frames in the chosen style with the peak frame attached as the reference. It writes `style.json` with the style prompt, the palette, and the reference path.
 - [ ] Write `scripts/stages/assets.mjs` to read the shot list and generate each shot's plate, layers, or poses. Layers are extracted in place onto `#00FF00` and keyed with ffmpeg `colorkey`.
 - [ ] Port `prototypes/hook-test/drift-check.sh` to `scripts/gates/drift.mjs`. It fails a pose whose static band scores below 0.95 SSIM against the shot's first pose, and the stage regenerates that pose once.
