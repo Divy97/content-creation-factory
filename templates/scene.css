@@ -1,0 +1,64 @@
+body { margin: 0; background: var(--night); }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: var(--night); font-family: var(--font); }
+#stage, #captions, .shot, .world, .overlay, .cam, .node, .light, .particles { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+.shot { overflow: hidden; background: var(--night); }
+.cam, .node { transform-origin: 0 0; }
+.full { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; object-fit: cover; display: block; }
+.bleed { position: absolute; overflow: hidden; }
+.bleed img { position: absolute; width: 1080px; height: 1920px; object-fit: cover; }
+.light { pointer-events: none; }
+.add { mix-blend-mode: screen; }
+.masked { -webkit-mask-size: 1080px 1920px; mask-size: 1080px 1920px; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+.board { background: radial-gradient(120% 80% at 50% 38%, var(--board-hi) 0%, var(--board-lo) 100%); }
+.grain { background-image: var(--grain); background-size: 420px 420px; }
+
+.label { position: absolute; color: var(--ink); }
+.label .swing { position: relative; display: block; width: 100%; filter: drop-shadow(0 7px 0 rgba(0, 0, 0, 0.28)) drop-shadow(0 22px 26px rgba(0, 0, 0, 0.42)); }
+.label .sheet { position: relative; display: block; box-sizing: border-box; width: 100%; background-color: var(--paper); background-image: var(--grain); background-size: 420px 420px; }
+.label .kicker, .label .sub { display: block; font-weight: 400; line-height: 1.14; }
+.label .kicker { font-size: 42px; letter-spacing: 0.1em; text-transform: uppercase; }
+.label .sub { font-size: 40px; }
+.label .main { display: block; width: 100%; font-weight: 700; }
+.label .fit { display: inline-block; white-space: nowrap; transform-origin: 0 60%; }
+.label em, .label .hot { font-style: normal; color: var(--accent); }
+
+.tag .sheet { padding: 34px 40px 34px 40px; }
+.tag .main { line-height: 1.04; margin: 8px 0 6px; }
+.tag .hole { position: absolute; top: 24px; right: 26px; width: 26px; height: 26px; border-radius: 50%; background: var(--night); box-shadow: 0 0 0 7px var(--accent); }
+.tag .thread { position: absolute; right: 20px; top: -92px; width: 90px; height: 136px; overflow: visible; }
+
+.note .sheet { padding: 26px 38px 28px; }
+.note .main { font-size: 50px; line-height: 1.16; }
+.note .sub { margin-top: 8px; }
+
+.title, .number { color: var(--paper); }
+.title .scrim, .number .scrim { position: absolute; left: -22%; right: -22%; top: -45%; bottom: -45%; background: radial-gradient(50% 50% at 50% 50%, var(--scrim) 0%, var(--scrim-soft) 55%, transparent 100%); }
+.title .main { position: relative; line-height: 1.06; text-shadow: 0 5px 0 var(--night), 0 0 30px var(--night); }
+.title .word { display: inline-block; }
+.title .kicker, .title .sub, .number .kicker, .number .sub { position: relative; text-shadow: 0 3px 0 var(--night), 0 0 18px var(--night); }
+.title .sub { margin-top: 18px; font-size: 50px; }
+.title em, .title .hot, .number em, .number .hot { color: var(--accent-bright); }
+.number .main { position: relative; line-height: 0.98; text-shadow: 0 9px 0 var(--night), 0 0 44px var(--night); font-variant-numeric: tabular-nums; }
+.number .sub { font-size: 48px; margin-top: 12px; }
+
+.mark { position: absolute; color: var(--paper); }
+.mark .card { position: absolute; left: -48px; right: -48px; top: -44px; bottom: -44px; filter: drop-shadow(0 9px 0 rgba(0, 0, 0, 0.28)) drop-shadow(0 26px 32px rgba(0, 0, 0, 0.45)); }
+.mark .card i { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background-color: var(--paper); background-image: var(--grain); background-size: 420px 420px; }
+.mark.on-paper { color: var(--ink); }
+.mark .name, .mark .value, .mark .key { position: absolute; white-space: nowrap; line-height: 1; }
+.mark .name { font-size: 46px; font-weight: 700; }
+.mark .value { font-size: 64px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.mark .key { font-size: 38px; font-weight: 400; }
+.mark .piece { position: absolute; display: block; background-image: var(--grain); background-size: 420px 420px; }
+.mark .plain { background-color: var(--plain); }
+.mark.on-paper .plain { background-color: var(--plain-on-paper); }
+.mark .hero { background-color: var(--accent-bright); }
+.mark.on-paper .hero { background-color: var(--accent); }
+.mark .base { position: absolute; display: block; background: currentColor; opacity: 0.55; }
+.mark .cast { filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.38)); }
+.mark svg { position: absolute; left: 0; top: 0; overflow: visible; }
+
+.caption { position: absolute; left: 60px; top: 1380px; width: 960px; height: 120px; display: flex; align-items: center; justify-content: center; white-space: nowrap; font-weight: 700; color: var(--caption); }
+.caption .pad { position: absolute; left: 50%; top: 50%; border-radius: 60px; background: var(--night); }
+.caption .line { position: relative; display: block; -webkit-text-stroke: 14px var(--night); paint-order: stroke fill; text-shadow: 0 4px 16px var(--night); }
+.caption .w { display: inline-block; transform-origin: 50% 62%; }

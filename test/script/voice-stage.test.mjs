@@ -98,14 +98,14 @@ test('a voice that lasts far from the brief fails with the lengths', async () =>
   assert.match(r.errors.join(' '), /the voice lasts \d+(\.\d+)? s, the brief wants 60 s/);
 });
 
-test('a language with no voice yet fails with a plain reason, outside test mode', async () => {
+test('a language the voice cannot speak fails with a plain reason, outside test mode', async () => {
   delete process.env.FACTORY_FAKE;
   try {
     const dir = newRun();
     const hi = { ...cut, id: 'hi', lang: 'hi', voice: 'cuts/hi-voice' };
     const r = await next(dir, { log: () => {}, stagesFor: () => [{ id: 'voice:hi', load: async () => voiceStage(hi) }] });
     assert.equal(r.status, 'failed');
-    assert.match(r.errors[0], /no voice for "hi" yet/);
+    assert.match(r.errors[0], /Sarvam voice speaks Hindi and Gujarati/);
     assert.equal(existsSync(join(dir, 'cuts/hi-voice/vo.wav')), false);
   } finally {
     process.env.FACTORY_FAKE = '1';

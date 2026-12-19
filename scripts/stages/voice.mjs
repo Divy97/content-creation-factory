@@ -26,11 +26,11 @@ const isFake = () => process.env.FACTORY_FAKE === '1';
  */
 async function providerFor(lang) {
   if (isFake()) return fake;
-  if (lang === 'en') return { ...gemini, transcribe };
+  if (lang === 'en' && process.env.FACTORY_VOICE !== 'sarvam') return { ...gemini, transcribe };
   let mod;
   try { mod = await import('../voice/sarvam.mjs'); } catch { /* not built yet */ }
   if (!mod) throw new Error(`there is no voice for "${lang}" yet. Only English is built`);
-  return { transcribe, ...mod };
+  return lang === 'en' ? { ...mod, transcribe } : { transcribe, ...mod };
 }
 
 export default (cut) => ({
@@ -58,7 +58,15 @@ export default (cut) => ({
       if (todo.length > 1) {
         const take = run.path(`${cut.voice}/take.tmp.wav`);
         writeFileSync(take, wavBuffer(samples));
-        try { parts = splitTake({ samples, lines: todo, heard: provider.transcribe(take, todo.flatMap((l) => tokensOf(l.text))) }); } finally { rmSync(take, { force: true }); }
+        try {
+          const heard = provider.transcribe(take, todo.flatMap((l) => tokensOf(l.text)));
+          try { parts = splitTake({ samples, lines: todo, heard }); } catch (e) {
+            // Keep the take and what was heard, so a failed split can be looked at.
+            renameSync(take, run.path(`${cut.voice}/take.failed.wav`));
+            writeFileSync(run.path(`${cut.voice}/heard.failed.json`), JSON.stringify(heard));
+            throw e;
+          }
+        } finally { rmSync(take, { force: true }); }
       }
       todo.forEach((l, i) => { writeClip(cacheDir, provider.keyOf(l), parts[i]); clips.set(l.id, parts[i]); made.add(l.id); });
     };

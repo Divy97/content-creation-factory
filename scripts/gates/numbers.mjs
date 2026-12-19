@@ -13,12 +13,22 @@ const ORDINALS = {
 };
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const MONTH_ABBR = { jan: 1, feb: 2, mar: 3, apr: 4, jun: 6, jul: 7, aug: 8, sep: 9, sept: 9, oct: 10, nov: 11, dec: 12 };
-const HEDGES = new Set(['about', 'around', 'nearly', 'almost', 'roughly', 'approximately', 'over', 'under', 'estimated', 'some', 'close', 'than']);
+// Hindi and Gujarati magnitudes. ड़ and क़ come both precomposed and as letter plus nukta, because translators write either.
+const INDIC_MAGNITUDE = {
+  'लाख': 1e5, 'करोड\u095C': 1e7, 'करोड\u093C': 1e7, 'करोड': 1e7, 'हज\u093Cार': 1e3, 'हजार': 1e3, 'अरब': 1e9,
+  'લાખ': 1e5, 'કરોડ': 1e7, 'હજાર': 1e3, 'અબજ': 1e9,
+};
+const INDIC_HUNDRED = ['सौ', 'સો'];
+const INDIC_BIG = ['लाख', 'करोड\u095C', 'करोड\u093C', 'करोड', 'अरब', 'લાખ', 'કરોડ', 'અબજ'];
+const INDIC_HEDGES = ['करीब', 'क\u0958रीब', 'क\u093Cरीब', 'लगभग', 'तकरीबन', 'आसपास', 'લગભગ', 'આશરે', 'અંદાજે'];
+const HEDGES = new Set(['about', 'around', 'nearly', 'almost', 'roughly', 'approximately', 'over', 'under', 'estimated', 'some', 'close', 'than', ...INDIC_HEDGES]);
 
 const WORD_VALUE = new Map();
 UNITS.forEach((w, i) => WORD_VALUE.set(w, { kind: 'unit', value: i }));
 TENS.forEach((w, i) => { if (w) WORD_VALUE.set(w, { kind: 'tens', value: i * 10 }); });
-for (const [w, v] of Object.entries(MAGNITUDE)) WORD_VALUE.set(w, { kind: w === 'hundred' ? 'hundred' : 'mag', value: v });
+Object.assign(MAGNITUDE, INDIC_MAGNITUDE);
+for (const w of INDIC_HUNDRED) MAGNITUDE[w] = 100;
+for (const [w, v] of Object.entries(MAGNITUDE)) WORD_VALUE.set(w, { kind: w === 'hundred' || INDIC_HUNDRED.includes(w) ? 'hundred' : 'mag', value: v });
 WORD_VALUE.set('oh', { kind: 'oh', value: 0 });
 
 const DIGIT_ZEROS = [0x966, 0xae6];
@@ -83,7 +93,7 @@ function readGroups(groups) {
  *   hedged: boolean, incidental: boolean, day?: boolean, month?: number }} Num
  */
 
-const BIG = new Set(['lakh', 'lakhs', 'crore', 'crores', 'million', 'millions', 'billion', 'billions']);
+const BIG = new Set(['lakh', 'lakhs', 'crore', 'crores', 'million', 'millions', 'billion', 'billions', ...INDIC_BIG]);
 
 /**
  * Every number a line states, in order. `incidental` marks small spelled-out counts such as "one MP".
