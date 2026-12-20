@@ -62,3 +62,9 @@ test('similarity: numbers and short words must be equal', () => {
   assert.ok(similarity('parliament', 'parliment') > 0.8);
   assert.deepEqual(weightedWords('a bb', 0, 1).map((w) => w.w), ['a', 'bb']);
 });
+
+test('a day of a month spoken as words matches the digits the recogniser writes', () => {
+  const heard = 'Jesus died on March 25.'.split(' ').map((text, i) => ({ text, start: i, end: i + 0.8 }));
+  const [line] = alignScript({ lines: [{ text: 'Jesus died on March twenty five.' }], heard });
+  assert.equal(line.match, 1);
+});

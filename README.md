@@ -47,8 +47,16 @@ Optional. `/factory:setup` asks for your Instagram or YouTube account name and s
 | --- | --- |
 | `/factory:setup` | Checks this machine and explains how to store keys. |
 | `/factory:doctor` | One line per check, ending in `doctor ok` or `doctor failed`. |
+| `/factory:make <topic, URL, or summary>` | Starts a video, or continues one. Stops once so you can choose between three concepts. |
+| `/factory:pick <id>` | Chooses the concept, for example `C07`, and carries on with the video. |
+| `/factory:status` | Shows where a run stands. |
+| `/factory:fix <time> <change>` | Redoes the shot on screen at that time, for example `/factory:fix 0:06 make the number bigger`. |
 
-More commands arrive in later releases: make, pick, status, fix.
+A run lives in `./runs/<date>-<topic>/` under the folder you start it from. The finished video is `out/final.mp4` inside it.
+
+For a Hindi or Gujarati version, run `/factory:make --lang hi` or `--lang gu` with the run folder. It needs `SARVAM_API_KEY`.
+
+In Codex, ask for the same things in words, for example "use factory to make a video about Christmas".
 
 ## Develop
 
