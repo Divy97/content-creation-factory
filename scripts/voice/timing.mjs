@@ -50,7 +50,7 @@ function unitsOf(tokens) {
   let text = '';
   for (const t of tokens) { starts.push(text.length); text += (text ? ' ' : '') + t; }
   starts.forEach((_, i) => { starts[i] = tokens.slice(0, i).join(' ').length + (i ? 1 : 0); });
-  const spans = extractNumbers(text, { splitBig: true }).filter((n) => !n.day);
+  const spans = extractNumbers(text, { splitBig: true }); // a day ("March twenty five") is a number too: the recogniser writes "25"
   const units = [];
   let i = 0;
   while (i < tokens.length) {
