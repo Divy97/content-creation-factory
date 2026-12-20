@@ -4,7 +4,26 @@
 
 A plugin for Claude Code and Codex that turns a topic, a URL, or a summary into a vertical 2D explainer video of 30 to 120 seconds. The language model runs on your own subscription. Only voice and the image fallback need API keys.
 
-## Install
+## Set up with your agent
+
+Paste this into Claude Code or Codex:
+
+```
+Set up the "factory" plugin from https://github.com/Divy97/content-creation-factory on this machine.
+
+1. Install it with the command line of the agent you are:
+   Claude Code: claude plugin marketplace add Divy97/content-creation-factory
+                claude plugin install factory@factory-marketplace
+   Codex:       codex plugin marketplace add Divy97/content-creation-factory
+                codex plugin add factory@factory-marketplace
+2. Find the installed folder (claude plugin list --json, or codex plugin list --json),
+   then follow skills/setup/SKILL.md inside it.
+3. Ask me before you install any system software.
+4. Never ask me to paste an API key into this chat. Give me the command to run in my own terminal.
+5. When the check ends in "doctor ok", tell me to start a new session and how to make my first video.
+```
+
+## Install by hand
 
 Claude Code:
 
@@ -66,3 +85,7 @@ node scripts/doctor.mjs --json
 ```
 
 The module contract is in `docs/contract.md`. The plan is in `docs/phase1-plan.md`.
+
+## License
+
+[MIT](LICENSE). Bundled third-party files keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
