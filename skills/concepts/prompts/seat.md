@@ -28,6 +28,7 @@ Any concept whose core is on this list, or is one of the default concepts, is re
 - Lens: {{lens}}
 - Devices to reach for: {{devices}}
 - Persona: {{persona}}. Think as this ordinary, specific person who would explain this topic well in their own terms, with the objects and words of their own work.
+- Keep it local. If the audience in the brief lives in one city or region, move the persona there: keep their trade, and give them that place's streets, food, vehicles and objects. A world from another region makes a local viewer feel the video is not about them.
 - Random stimulus, to be forced into the idea: {{stimulus}}
 - Constraint: {{constraint}} If it truly cannot be met, bend it as little as you can and say how in `device`.
 

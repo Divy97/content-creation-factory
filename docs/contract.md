@@ -199,6 +199,7 @@ Language stages come after every fix stage, and a language cut reads the current
 - `revise` is owned by F6 (`scripts/stages/revise.mjs`). It writes `cuts/final/shots.json` and fails when a shot named in a note is unchanged.
 
 - `scripts/account.mjs` keeps the creator's optional account name in `settings.json` beside the key file. `new` copies it into the run as `account.json`, which is an input of every build. The build and the screen gate add `@name` as the `sub` of the follow label in the last shot. No agent writes it, and the voice never says it.
+- `scripts/house.mjs` keeps the creator's optional house look, one line such as "small hand-painted figurines in miniature dioramas", in the same `settings.json`. `new` copies it into the run as `house.json`, an input of the look stage. The art director makes all three looks follow it, and the look gate does not count its words when it compares two looks.
 
 ## Fix
 

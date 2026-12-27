@@ -1,4 +1,5 @@
 // The art director. One task reads the top three concepts and designs a style for each.
+import { RUN_HOUSE, runLook } from '../house.mjs';
 import { look as lookShape } from '../run/validate.mjs';
 
 const words = (s) => String(s ?? '').trim().split(/\s+/).filter(Boolean);
@@ -9,8 +10,11 @@ export function topIds(judge, n = 3) {
   return (judge?.ranking ?? []).slice(0, n).map((r) => r.id);
 }
 
-/** Reasons a look.json is not acceptable. `ids` are the judge's top three concept ids, in rank order. */
-export function lookReasons(look, ids) {
+/**
+ * Reasons a look.json is not acceptable. `ids` are the judge's top three concept ids, in rank order.
+ * `house` is the creator's house look: all three share it, so its words do not count as alike.
+ */
+export function lookReasons(look, ids, house = null) {
   const shape = lookShape(look, { ids, count: ids.length });
   if (shape.length) return shape;
   const list = look.looks;
@@ -27,12 +31,14 @@ export function lookReasons(look, ids) {
     }
   }
   const named = list.filter((l) => CUT_PAPER.test(`${l?.name} ${l?.style}`));
-  if (named.length > 1) out.push('at most one look may be cut paper; give the others a different material');
+  if (named.length > 1 && !CUT_PAPER.test(house ?? '')) out.push('at most one look may be cut paper; give the others a different material');
+  const shared = bag(house);
+  const own = (s) => new Set([...bag(s)].filter((w) => !shared.has(w)));
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
-    const a = bag(list[i]?.style), b = bag(list[j]?.style);
+    const a = own(list[i]?.style), b = own(list[j]?.style);
     const same = [...a].filter((w) => b.has(w)).length / Math.max(1, Math.min(a.size, b.size));
     if (same > 0.6 || String(list[i]?.name).toLowerCase() === String(list[j]?.name).toLowerCase()) {
-      out.push(`looks ${list[i]?.conceptId} and ${list[j]?.conceptId} are too alike: give each concept its own material, light and palette`);
+      out.push(`looks ${list[i]?.conceptId} and ${list[j]?.conceptId} are too alike: give each concept its own ${house ? 'setting, light and palette within the house look' : 'material, light and palette'}`);
     }
   }
   return out;
@@ -46,6 +52,14 @@ function briefText(run, ids) {
     const c = cards.find((x) => x.id === id) ?? {};
     return `### ${id}: ${c.title ?? ''}\n- logline: ${c.logline ?? ''}\n- world: ${c.world ?? ''}\n- device: ${c.device ?? ''}\n- hook: ${c.hook ?? ''}\n- peak: ${c.peak ?? ''}\n- end: ${c.end ?? ''}`;
   });
+  const house = runLook(run);
+  const houseText = house ? `
+## The creator's house look
+
+The creator asked for this look on every video: ${house}
+
+All three looks follow it. Each still fits its own concept's world, and the three differ in setting, light and palette, so the viewer gets three real choices. Where a rule below asks for a different material, vary the material inside the house look, for example painted resin, clay or carved wood.
+` : '';
   return `# Look for the top three concepts
 
 You are the art director of a vertical explainer video (9:16, about 45 seconds). The judge picked three concepts. Design the look of each one, so the viewer can see three real choices.
@@ -65,7 +79,7 @@ For each concept, one entry with these fields.
 - \`palette\`: 4 to 6 hex colours, background first, accent last.
 - \`font\`: one Google Fonts family for on-screen labels that suits the look, spelled exactly. Free families only.
 - \`peak\`, \`hook\`, \`end\`: an image prompt for each frame, 25 to 70 words. Describe the picture only: subject, what is where, the camera, the light. Make the frame readable on a phone at a glance. The hook stops a scroll in the first second. The peak is the one frame the concept is built around. The end lands the idea. Do not repeat the style text. Draw nothing as text: no sign, label, number, or quoted words in any prompt.
-
+${houseText}
 ## Rules
 
 - The three looks must differ in material, light and palette. A viewer who sees the three frames side by side must not think they are the same artist.
@@ -86,7 +100,7 @@ export default function look() {
     id: 'look',
     kind: 'agent',
     version: 1,
-    inputs: () => ['judge.json', 'pool.json', 'brief.json'],
+    inputs: () => ['judge.json', 'pool.json', 'brief.json', RUN_HOUSE],
     outputs: () => ['look.json'],
     tasks(run) {
       return [{ id: 'look', brief: briefText(run, topIds(run.json('judge.json'))), out: [run.path('look.json')], tier: 'best', web: false }];
@@ -94,7 +108,7 @@ export default function look() {
     gate(run) {
       if (!run.exists('look.json')) return ['look.json is missing'];
       try {
-        return lookReasons(run.json('look.json'), topIds(run.json('judge.json')));
+        return lookReasons(run.json('look.json'), topIds(run.json('judge.json')), runLook(run));
       } catch {
         return ['look.json is not valid JSON'];
       }

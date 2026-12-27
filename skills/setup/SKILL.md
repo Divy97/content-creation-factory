@@ -40,6 +40,16 @@ node "<root>/scripts/account.mjs" "<name>"
 
 If they skip, move on and do not ask again. The same command changes the name later, and `--clear` removes it. A change applies to new videos, not to ones already started.
 
-## Step 4. Confirm
+## Step 4. House look (optional)
+
+Ask once: "Do you want one look on every video, for example small hand-painted figurines acting out the story in miniature dioramas? You can skip this, and then each video gets its own look." If they give one, run:
+
+```bash
+node "<root>/scripts/house.mjs" "<their look, in one line>"
+```
+
+If they skip, move on. The same command changes it later, and `--clear` removes it. A change applies to new videos, not to ones already started.
+
+## Step 5. Confirm
 
 When the user says they ran it, run doctor again. Done when the last line is `doctor ok`.
