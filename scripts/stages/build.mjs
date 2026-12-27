@@ -19,6 +19,12 @@ function treeHash(dir, h = createHash("sha256"), base = dir) {
   return h;
 }
 
+/** The shots minus layers that stay in their plate, named "<shot>.layer.<id>" in `baked`. */
+export function withoutBaked(shots, baked) {
+  const gone = new Set(baked);
+  return shots.map((s) => (s.layers ? { ...s, layers: s.layers.filter((l) => !gone.has(`${s.id}.layer.${l.id}`)) } : s));
+}
+
 /** Fills the template from shots.json and assembles one HyperFrames project per cut. */
 export default function build(cut) {
   const project = `${cut.dir}/project`;
@@ -32,9 +38,10 @@ export default function build(cut) {
       const data = readCut(run, cut);
       const problems = [...data.lost, ...validateShots({ shots: data.shots }, data.baseScript, data.source ?? data.timing)];
       if (problems.length) throw new Error(`shots.json is not buildable:\n${problems.join("\n")}`);
+      const shots = withoutBaked(data.shots, data.baked);
       const made = await writeProject({
         dir: run.path(project),
-        shots: withAccount(data.shots, runAccount(run)),
+        shots: withAccount(shots, runAccount(run)),
         timing: data.timing,
         source: data.source,
         style: data.style,
@@ -50,7 +57,7 @@ export default function build(cut) {
         shots: made.plan.shots.map((s) => ({ id: s.id, start: s.start, end: s.end, technique: s.technique })),
         loudness: made.level,
         hash: treeHash(run.path(project)).digest("hex").slice(0, 16),
-        problems: artProblems(data.shots, made.art),
+        problems: artProblems(shots, made.art),
       });
     },
     async gate(run) {

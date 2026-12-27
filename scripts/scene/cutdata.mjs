@@ -14,6 +14,8 @@ export function cutPaths(run, cut) {
     voice: `${cut.voice}/vo.wav`,
     style: "style.json",
     assets: `${home}/assets.json`,
+    // Layers the assets stage baked into their plate: they are not animated.
+    baked: `${home}/baked.json`,
     // The shots name words of the base language. A translated cut maps them by fraction of the line.
     source: own ? null : `cuts/${baseLang(run)}-voice/timing.json`,
     baseScript: "script.json",
@@ -62,6 +64,7 @@ export function readCut(run, cut) {
     style: run.json(p.style),
     images,
     lost,
+    baked: run.exists(p.baked) ? run.json(p.baked) : [],
     voice: run.path(p.voice),
   };
 }

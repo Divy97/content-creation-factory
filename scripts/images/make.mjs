@@ -46,5 +46,5 @@ export async function makeImage({ prompt, refs = [], out, label, provider, check
   } finally {
     await rm(tmp, { force: true });
   }
-  throw new ImageFailed(`${label}: still failing after ${MAX_FIXES + 1} tries: ${reasons.join('; ')}`);
+  throw Object.assign(new ImageFailed(`${label}: still failing after ${MAX_FIXES + 1} tries: ${reasons.join('; ')}`), { reasons });
 }
