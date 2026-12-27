@@ -92,7 +92,7 @@ test('editing one line makes only that line again', async () => {
 });
 
 test('the brief seconds is only a guide: a voice far from it still passes', async () => {
-  const dir = newRun({ 'brief.json': { ...fixture.brief(), seconds: 120 } });
+  const dir = newRun({ 'brief.json': { ...fixture.brief(), seconds: 90 } });
   assert.equal((await go(dir)).status, 'done');
 });
 
@@ -102,7 +102,7 @@ test('a voice shorter than 25 s fails with the bounds', async () => {
   const dir = newRun({ 'script.json': script });
   const r = await go(dir);
   assert.equal(r.status, 'failed');
-  assert.match(r.errors.join(' '), /the voice lasts \d+(\.\d+)? s, a video needs 25 to 120 s/);
+  assert.match(r.errors.join(' '), /the voice lasts \d+(\.\d+)? s, a video needs 25 to 90 s/);
 });
 
 test('a language the voice cannot speak fails with a plain reason, outside test mode', async () => {

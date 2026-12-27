@@ -55,9 +55,9 @@ ${views || '- none'}
 
 ## Length
 
-Write as long as the explanation needs and no longer. No padding, no repeating yourself to fill time. A simple claim takes 30 to 45 s. A claim with a twist, a comparison, or a metaphor that has to be explained out loud takes more. Typical is 45 to 90 s. The hard ceiling is ${LENGTH.max} s and the floor is ${LENGTH.min} s. The brief's number is not a target, nobody checks you against it.
+Write as long as the explanation needs and no longer. No padding, no repeating yourself to fill time. A simple claim takes 30 to 45 s. A claim with a twist, a comparison, or a metaphor that has to be explained out loud takes more. Typical is 45 to 70 s. A viewer scrolling a feed leaves a long video, so cut every line the claim does not need. The hard ceiling is ${LENGTH.max} s and the floor is ${LENGTH.min} s. The brief's number is not a target, nobody checks you against it.
 
-The voice speaks about ${PACE.en.wps} words a second, plus a pause between lines. Word budget: ${budget(45, b.lang)} words is about 45 s, ${budget(90, b.lang)} words is about 90 s, and ${budget(LENGTH.max, b.lang)} words is the ${LENGTH.max} s ceiling. Count your words.
+The voice speaks about ${PACE.en.wps} words a second, plus a pause between lines. Word budget: ${budget(45, b.lang)} words is about 45 s, ${budget(70, b.lang)} words is about 70 s, and ${budget(LENGTH.max, b.lang)} words is the ${LENGTH.max} s ceiling. Count your words.
 
 ## Shape of the story
 

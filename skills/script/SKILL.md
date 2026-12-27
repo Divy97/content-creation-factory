@@ -18,7 +18,7 @@ The script stage starts after the user has picked a concept. `next` prints `{ "s
 - Every number and named claim in a line must be in a fact the line lists in `factIds`.
 - Every must-say fact from `brief.json` must be in a line, with its number.
 - A medium confidence fact is attributed or hedged ("about", "roughly", who says it).
-- 8 to 36 lines, no more than 22 words in a line, and a spoken length of 25 to 120 s. `brief.seconds` is only a guide.
+- 8 to 36 lines, no more than 22 words in a line, and a spoken length of 25 to 90 s. `brief.seconds` is only a guide.
 - No dashes, ellipses, brackets, or emoji in the text.
 - Line 1 has at most 10 words. The last line is the call to action: it says "follow" and "share" and cites no fact.
 - At most 3 spoken numbers in all, or only the must-say numbers when those are more.

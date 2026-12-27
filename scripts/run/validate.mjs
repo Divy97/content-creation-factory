@@ -44,7 +44,7 @@ export function brief(b) {
     if (/[.!?]["')]*\s+[A-Z]/.test(b.proposition) || b.proposition.includes('\n')) c.bad('proposition', 'must be one sentence');
   }
   if (!/^[a-z]{2,3}$/.test(b.lang ?? '')) c.bad('lang', `expected a language code such as "en", found ${JSON.stringify(b.lang)}`);
-  c.num('seconds', b.seconds, { min: 30, max: 120 });
+  c.num('seconds', b.seconds, { min: 30, max: 90 });
   if (c.arr('sourceUrls', b.sourceUrls)) b.sourceUrls.forEach((u, i) => { if (!isUrl(u)) c.bad(`sourceUrls[${i}]`, 'expected an http or https URL'); });
   return c.errs;
 }
