@@ -134,7 +134,18 @@ export function extractNumbers(input, { splitBig = false } = {}) {
       }
       const run = tokens.slice(i, j + 1).map((x) => x.lower).filter((w) => w !== 'and');
       const hedged = hedgedBefore(i);
-      for (const value of readGroups(parseRun(run))) {
+      const groups = readGroups(parseRun(run));
+      // "three point two eight" is 3.28: digit words after "point", then an optional magnitude.
+      const dec = decimalAfter(tokens, j, isMag);
+      if (dec) {
+        const whole = groups.pop();
+        for (const value of groups) add({ text: text.slice(t.start, tokens[j].end), value, form: 'words', start: t.start, end: tokens[j].end, hedged, incidental: false, first: i, last: j });
+        const end = tokens[dec.last].end;
+        add({ text: text.slice(t.start, end), value: Number(`${whole}.${dec.digits}`) * dec.scale, form: 'words', start: t.start, end, hedged, incidental: false, first: i, last: dec.last });
+        i = dec.last + 1;
+        continue;
+      }
+      for (const value of groups) {
         add({ text: text.slice(t.start, tokens[j].end), value, form: 'words', start: t.start, end: tokens[j].end, hedged, incidental: value <= 10 && !run.some(isMag), first: i, last: j });
       }
       i = j + 1;
@@ -145,6 +156,22 @@ export function extractNumbers(input, { splitBig = false } = {}) {
   }
   markDays(tokens, found);
   return found.map(({ first: _f, last: _l, ...n }) => n);
+}
+
+/** The digits spoken after "point" at token `j + 1`, as in "three point two eight", or null. */
+function decimalAfter(tokens, j, isMag) {
+  const point = tokens[j + 1];
+  if (!point || point.brk || point.lower !== 'point') return null;
+  let digits = '';
+  let k = j + 2;
+  for (; k < tokens.length && !tokens[k].brk; k++) {
+    const t = WORD_VALUE.get(tokens[k].lower);
+    if (!t || !['unit', 'oh'].includes(t.kind) || t.value > 9) break;
+    digits += t.value;
+  }
+  if (!digits) return null;
+  const mag = tokens[k] && !tokens[k].brk && isMag(tokens[k].lower) ? tokens[k] : null;
+  return { digits, last: mag ? k : k - 1, scale: mag ? MAGNITUDE[mag.lower] : 1 };
 }
 
 const SUFFIX = new Set(['st', 'nd', 'rd', 'th']);

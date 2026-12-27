@@ -40,3 +40,14 @@ test('two looks with the same material are refused', () => {
   l.looks[1].style = l.looks[0].style;
   assert.match(lookReasons(l, IDS).join('\n'), /too alike/);
 });
+
+test('with a house look, three looks that share its words but differ in setting pass', () => {
+  const house = 'small hand-painted resin figurines acting out the story in a miniature diorama, macro photograph';
+  const l = fixture();
+  const base = 'Small hand-painted resin figurines acting out the story in a miniature diorama, macro photograph with shallow depth of field.';
+  l.looks[0].style = `${base} A lime-washed pol workshop, warm side window light, sage walls, tarnished brass, chalky pigments. Not glossy plastic.`;
+  l.looks[1].style = `${base} A dark dum kitchen lit by one bare bulb, soot black walls, copper handi, steam, rice grains. Not glossy plastic.`;
+  l.looks[2].style = `${base} A rainy riverfront promenade at dusk, cool blue haze, wet stone, sodium street lamps, puddle reflections. Not glossy plastic.`;
+  assert.deepEqual(lookReasons(l, IDS, house), []);
+  assert.match(lookReasons(l, IDS).join('\n'), /too alike/, 'without the house look the shared words count');
+});

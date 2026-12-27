@@ -111,7 +111,7 @@ Language stages come after every fix stage, and a language cut reads the current
 ```jsonc
 // brief.json
 { "topic": "", "proposition": "one sentence", "audience": "", "lang": "en", "seconds": 45,
-  "angle": "", "sourceUrls": [] }   // seconds is 30 to 120 and only a guide: the script gate checks 25 to 120 s spoken, not the brief. mustSay lives in ledger.json: research reads brief.json, so it cannot rewrite it
+  "angle": "", "sourceUrls": [] }   // seconds is 30 to 90 and only a guide: the script gate checks 25 to 90 s spoken, not the brief. mustSay lives in ledger.json: research reads brief.json, so it cannot rewrite it
 
 // ledger.json
 { "facts": [{ "id": "F1", "claim": "", "numbers": ["543", "824"], "confidence": "high|medium",
@@ -199,6 +199,7 @@ Language stages come after every fix stage, and a language cut reads the current
 - `revise` is owned by F6 (`scripts/stages/revise.mjs`). It writes `cuts/final/shots.json` and fails when a shot named in a note is unchanged.
 
 - `scripts/account.mjs` keeps the creator's optional account name in `settings.json` beside the key file. `new` copies it into the run as `account.json`, which is an input of every build. The build and the screen gate add `@name` as the `sub` of the follow label in the last shot. No agent writes it, and the voice never says it.
+- `scripts/house.mjs` keeps the creator's optional house look, one line such as "small hand-painted figurines in miniature dioramas", in the same `settings.json`. `new` copies it into the run as `house.json`, an input of the look stage. The art director makes all three looks follow it, and the look gate does not count its words when it compares two looks.
 
 ## Fix
 
@@ -222,7 +223,7 @@ Language stages come after every fix stage, and a language cut reads the current
 - The Claude Code manifest declares no `userConfig` keys. Those values reach only hooks, not the scripts a skill runs, so a key saved there would look set and not work. Both hosts use `scripts/setup-key.mjs`, which the user runs in a terminal.
 - A script line has no shot field. The direction stage assigns lines to shots.
 - The voice folder also holds `voice.json` (per line: recogniser score, missed words, words a second) and `lines/`, a cache of one clip per line named by a hash of its text and delivery. Gemini speaks the lines missing from the cache in one request, and the take is cut in the longest pause near each line change, because the recogniser's times can be a few tenths of a second off. Sarvam sends one clip per line, which is kept as it came. Gemini gets one request because the free Gemini tier allows 10 requests a day for each model. A model out of quota hands over to the next one.
-- `scripts/gates/facts.mjs` also checks the shape of `script.json`: 8 to 36 lines, at most 22 words in a line, no characters a voice reads badly, a delivery note on every line, a spoken length of 25 to 120 s (`brief.seconds` is only a guide), and, for English, a hook of at most 10 words, a last line that is a call to action ("follow" and "share", no fact), at most 3 spoken numbers (or only the must-say ones when those are more), and no content word repeated in neighbouring lines. The script stage then asks a cold reader, who sees only the spoken lines, for `listen.json` (`message`, `stake`, `metaphor`, `confusing`, `clarity`). It is only asked when the script already passes the checks, and it fails the stage when clarity is under 4, the stake or metaphor is "unclear", or `confusing` is not empty.
+- `scripts/gates/facts.mjs` also checks the shape of `script.json`: 8 to 36 lines, at most 22 words in a line, no characters a voice reads badly, a delivery note on every line, a spoken length of 25 to 90 s (`brief.seconds` is only a guide), and, for English, a hook of at most 10 words, a last line that is a call to action ("follow" and "share", no fact), at most 3 spoken numbers (or only the must-say ones when those are more), and no content word repeated in neighbouring lines. The script stage then asks a cold reader, who sees only the spoken lines, for `listen.json` (`message`, `stake`, `metaphor`, `confusing`, `clarity`). It is only asked when the script already passes the checks, and it fails the stage when clarity is under 4, the stake or metaphor is "unclear", or `confusing` is not empty.
 - The script and voice tests live in `test/script/`, not beside the gate.
 - Hindi and Gujarati voice is `scripts/voice/sarvam.mjs`, which fills the same `keyOf`, `speak`, and `transcribe` interface as Gemini and reads the language from the script of the text. Sarvam's REST speech to text takes 30 seconds at most and times a phrase, not a word. So `scripts/voice/align.mjs` cuts the voice track at pauses into pieces under 24 seconds, sends each piece, and spreads the words of every phrase over the speech inside it. The voice stage's `alignScript` then pairs those words with the script and snaps their edges to the audio.
 - Noto Sans Devanagari and Noto Sans Gujarati ship in `templates/fonts/` as variable woff2 subsets, and `scripts/scene/fonts.mjs` loads them by file name.

@@ -8,6 +8,7 @@ import { imageReasons } from '../gates/image.mjs';
 import { checkKeyed } from '../gates/key.mjs';
 import { createRun, openRun } from '../run/store.mjs';
 import assets, { planAssets } from './assets.mjs';
+import { withoutBaked } from './build.mjs';
 
 process.env.FACTORY_FAKE = '1';
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
@@ -105,4 +106,37 @@ test('the gate names a missing file', async () => {
   const map = run.json('cuts/draft/assets.json');
   writeFileSync(run.path(map['s03.keyframe']), 'not an image');
   assert.match((await stage.gate(run)).join('\n'), /not a decodable image/);
+});
+
+test('a baked layer has no job, and a shot with every layer baked uses its keyframe as the plate', () => {
+  const style = { style: 'linocut', palette: [] };
+  const shot = SHOTS.shots[0];
+  const layer = planAssets([shot], style, 'ref').find((j) => j.kind === 'layer');
+  const jobs = planAssets([shot], style, 'ref', new Set([layer.id]));
+  assert.deepEqual(jobs.map((j) => j.kind), ['keyframe']);
+  assert.deepEqual(jobs[0].aliases, [`${shot.id}.plate`]);
+});
+
+test('a plate that keeps showing its layer bakes the layer in and the stage still finishes', async () => {
+  const run = await newRun();
+  const shots = structuredClone(SHOTS);
+  shots.shots[0].scene = `${shots.shots[0].scene} KEEP-SUBJECT`;
+  writeFileSync(run.path(cut.shots), JSON.stringify(shots));
+  const stage = assets(cut);
+  assert.equal(await stage.run(run, ctl()), undefined);
+  assert.deepEqual(await stage.gate(run), []);
+  const map = run.json('cuts/draft/assets.json');
+  assert.equal(map['s01.plate'], map['s01.keyframe']);
+  assert.equal(map['s01.layer.dial'], undefined);
+  assert.deepEqual(run.json('cuts/draft/baked.json'), ['s01.layer.dial']);
+  assert.equal(run.json('assets/baked.json').length, 1);
+  // A second run, as for the final cut, does not try the plate again.
+  const before = lines(run).length;
+  await stage.run(run, ctl());
+  assert.equal(lines(run).length, before);
+});
+
+test('the build drops baked layers and keeps the rest', () => {
+  const shots = [{ id: 's01', layers: [{ id: 'a' }, { id: 'b' }] }, { id: 's02', technique: 'data' }];
+  assert.deepEqual(withoutBaked(shots, ['s01.layer.a']), [{ id: 's01', layers: [{ id: 'b' }] }, { id: 's02', technique: 'data' }]);
 });

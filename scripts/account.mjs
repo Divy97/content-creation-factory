@@ -22,7 +22,7 @@ export function cleanAccount(text) {
   return name;
 }
 
-function readSettings() {
+export function readSettings() {
   const file = settingsFile();
   if (!existsSync(file)) return {};
   try {
@@ -40,9 +40,14 @@ export function loadAccount() {
 
 /** Saves the name, or removes it when `text` is null. */
 export function saveAccount(text) {
+  return writeSetting('account', text === null ? null : cleanAccount(text));
+}
+
+/** Saves one setting, or removes it when `value` is null. Returns what is saved. */
+export function writeSetting(key, value) {
   const settings = readSettings();
-  if (text === null) delete settings.account;
-  else settings.account = cleanAccount(text);
+  if (value === null) delete settings[key];
+  else settings[key] = value;
   mkdirSync(keysDir(), { recursive: true, mode: 0o700 });
   const tmp = `${settingsFile()}.${process.pid}.tmp`;
   try {
@@ -51,7 +56,7 @@ export function saveAccount(text) {
   } finally {
     rmSync(tmp, { force: true });
   }
-  return settings.account ?? null;
+  return settings[key] ?? null;
 }
 
 export const runAccount = (run) => (run.exists(RUN_ACCOUNT) ? cleanAccount(run.json(RUN_ACCOUNT).account) : null);

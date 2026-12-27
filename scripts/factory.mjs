@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadAccount, RUN_ACCOUNT } from './account.mjs';
+import { loadLook, RUN_HOUSE } from './house.mjs';
 import { next, report } from './run/runner.mjs';
 import { statusText } from './run/status.mjs';
 import { Busy, createRun, withRun } from './run/store.mjs';
@@ -29,12 +30,14 @@ function newRun(input, { lang = 'en', runs = './runs' }) {
   if (!input?.trim()) throw new Error('usage: factory.mjs new "<topic, URL, or summary>" [--lang en] [--runs <dir>]');
   if (!/^[a-z]{2,3}$/.test(lang)) throw new Error(`--lang must be a language code such as en, found "${lang}"`);
   const account = loadAccount();
+  const look = loadLook();
   const base = `${localDate()}-${slugOf(input)}`;
   let dir = resolve(runs, base);
   for (let n = 2; existsSync(dir); n++) dir = resolve(runs, `${base}-${n}`);
   const run = createRun(dir, { created: new Date().toISOString(), lang });
   run.write('input.md', input.trim() + '\n');
   if (account) run.write(RUN_ACCOUNT, { account });
+  if (look) run.write(RUN_HOUSE, { look });
   return { run: dir };
 }
 

@@ -30,24 +30,28 @@ export async function generate({ prompt, out }) {
     `drawbox=x=${W - 220}:y=${H * 0.28 | 0}:w=160:h=${H * 0.3 | 0}:c=0x${hex(base >>> 16)}@0.7:t=fill`,
   ];
 
+  // A scene that says KEEP-SUBJECT gets plates that still show the subject, like a model that will not paint it out.
+  const stubborn = task === 'plate' && /KEEP-SUBJECT/.test(line(prompt, 'SCENE'));
   // The subject of a keyframe and of its layers sits in one place, as a real layer does, so a plate gate has something to compare.
-  const at = task === 'keyframe' || task === 'layer' ? seedOf(`${line(prompt, 'SCENE')}\u0000subject`) : mine;
+  const at = task === 'keyframe' || task === 'layer' || stubborn ? seedOf(`${line(prompt, 'SCENE')}\u0000subject`) : mine;
   const cx = 160 + (at % (W - 320));
   const cy = 300 + ((at >>> 8) % (H - 700));
   const rx = 120 + (at % 90);
   const ry = 140 + ((at >>> 4) % 120);
   const keyColour = /#00FF00/i.test(prompt) ? [0, 255, 0] : /#FF00FF/i.test(prompt) ? [255, 0, 255] : null;
   // Bright on the dark scene, dark on the bright key colour, so contrast is always clear.
+  // A stubborn plate paints the subject in the keyframe's own colour.
+  const paint = /KEEP-SUBJECT/.test(line(prompt, 'SCENE')) && (task === 'keyframe' || stubborn) ? seedOf(`${line(prompt, 'SCENE')}\u0000colour`) : mine;
   const rgb = keyColour
     ? [(mine >>> 3) & 63, (mine >>> 11) & 63, (mine >>> 19) & 63]
-    : [((mine >>> 3) & 127) + 128, ((mine >>> 11) & 127) + 128, ((mine >>> 19) & 127) + 128];
+    : [((paint >>> 3) & 127) + 128, ((paint >>> 11) & 127) + 128, ((paint >>> 19) & 127) + 128];
   const inside = `lt(hypot((X-${cx})/${rx},(Y-${cy})/${ry}),1)`;
 
   let graph;
   if (task === 'layer' && keyColour) {
     graph = `color=c=0x${hex(keyColour[0] << 16 | keyColour[1] << 8 | keyColour[2])}:s=${W}x${H},format=rgb24,` +
       `geq=r='if(${inside},${rgb[0]},${keyColour[0]})':g='if(${inside},${rgb[1]},${keyColour[1]})':b='if(${inside},${rgb[2]},${keyColour[2]})'`;
-  } else if (task === 'plate') {
+  } else if (task === 'plate' && !stubborn) {
     graph = chain.join(',');
   } else {
     graph = `${chain.join(',')},format=rgb24,geq=r='if(${inside},${rgb[0]},r(X,Y))':g='if(${inside},${rgb[1]},g(X,Y))':b='if(${inside},${rgb[2]},b(X,Y))'`;

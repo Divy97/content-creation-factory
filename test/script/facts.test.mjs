@@ -77,9 +77,9 @@ test('text a voice reads badly fails', () => {
   has(run(({ script }) => { line(script, 'l9').text = 'Southern leaders say keep the freeze \u2014 for now.'; }), /^l9: the text has/);
 });
 
-test('the script is checked against 25 to 120 s, not against the brief', () => {
-  const reasons = run(({ brief }) => { brief.seconds = 120; });
-  assert.deepEqual(reasons, [], 'a 44 s script is fine for a brief that guessed 120 s');
+test('the script is checked against 25 to 90 s, not against the brief', () => {
+  const reasons = run(({ brief }) => { brief.seconds = 90; });
+  assert.deepEqual(reasons, [], 'a 44 s script is fine for a brief that guessed 90 s');
   assert.deepEqual(run(({ brief }) => { brief.seconds = 30; }), []);
 });
 
@@ -90,13 +90,13 @@ const grownTo = (target) => ({ script }) => {
   script.lines.forEach((l, i) => { l.id = `l${i + 1}`; });
 };
 
-test('a script near 100 s fits, because length is the script\'s to decide', () => {
-  const reasons = run(grownTo(100));
+test('a script near 80 s fits, because length is the script\'s to decide', () => {
+  const reasons = run(grownTo(80));
   lacks(reasons, /ceiling|minimum|lines, it needs/);
 });
 
-test('a script over 120 s fails with how many words to cut', () => {
-  const reasons = run(grownTo(126));
+test('a script over 90 s fails with how many words to cut', () => {
+  const reasons = run(grownTo(96));
   has(reasons, new RegExp(`ceiling is ${LENGTH.max} s\\. It has \\d+ words\\. Cut at least \\d+ words`));
 });
 

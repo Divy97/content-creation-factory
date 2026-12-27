@@ -6,10 +6,11 @@ import { extractNumbers, monthsIn } from './numbers.mjs';
 
 /** Spoken pace of the TTS voices in words per second, measured on two real takes of Gemini 3.8 flash lite (3.0 and 3.2), and the gaps the mix adds. */
 export const PACE = { en: { wps: 3.0 }, hi: { wps: 2.9 }, gu: { wps: 2.7 }, leadSeconds: 0.3, gapSeconds: 0.4, tailSeconds: 0.8 };
-/** Lines a script may have. A 120 s script at about 4 s a line is 30 lines, so the top is 36. */
+/** Lines a script may have. A 90 s script at about 3 s a line is 30 lines, so the top is 36. */
 export const LINES = { min: 8, max: 36 };
 /** Spoken seconds a script may last. The brief's `seconds` is only a guide. */
-export const LENGTH = { min: 25, max: 120 };
+// A reel that runs past about a minute and a half loses its viewers. The approved reference video is 70 s.
+export const LENGTH = { min: 25, max: 90 };
 const MAX_HOOK_WORDS = 10;
 const MAX_FREE_NUMBERS = 3;
 const MAX_WORDS_PER_LINE = 22;

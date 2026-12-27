@@ -53,9 +53,9 @@ test('the writer prompt asks for a stake, a promise, a spoken metaphor map, few 
 test('the writer prompt gives the length as a ceiling with a word budget, not the brief seconds as a target', async () => {
   const dir = dirWithoutScript();
   const text = prompt((await go(dir)).tasks[0]);
-  assert.match(text, /hard ceiling is 120 s and the floor is 25 s/);
-  assert.match(text, /Typical is 45 to 90 s/);
-  assert.match(text, /\d+ words is the 120 s ceiling/);
+  assert.match(text, /hard ceiling is 90 s and the floor is 25 s/);
+  assert.match(text, /Typical is 45 to 70 s/);
+  assert.match(text, /\d+ words is the 90 s ceiling/);
   assert.match(text, /Length guide from the brief: about 44 s\. It is a guide only/);
   assert.doesNotMatch(text, /about \d+ to \d+ words in all/);
 });

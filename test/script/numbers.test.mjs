@@ -48,3 +48,11 @@ test('a day of a month is a date with a month', () => {
 test('splitBig keeps a magnitude apart, as a recogniser writes it', () => {
   assert.deepEqual(values('ten lakh', { splitBig: true }), [10]);
 });
+
+test('a spoken decimal is one number, and never incidental', () => {
+  assert.deepEqual(values('from three point two eight percent to four point three six percent'), [3.28, 4.36]);
+  assert.deepEqual(values('two point five crore'), [25000000]);
+  assert.deepEqual(values('one point oh five'), [1.05]);
+  assert.equal(extractNumbers('three point two')[0].incidental, false);
+  assert.deepEqual(values('at the point of no return'), []);
+});

@@ -33,9 +33,9 @@ mutations('brief', v.brief, [
   ['not an object', () => [], /brief: expected an object/],
 ]);
 
-test('brief: seconds is a guide from 30 to 120', () => {
-  for (const seconds of [30, 75, 120]) assert.deepEqual(v.brief({ ...clone(good.brief), seconds }), [], String(seconds));
-  for (const seconds of [29, 121]) assert.ok(v.brief({ ...clone(good.brief), seconds }).some((r) => /brief\.seconds/.test(r)), String(seconds));
+test('brief: seconds is a guide from 30 to 90', () => {
+  for (const seconds of [30, 60, 90]) assert.deepEqual(v.brief({ ...clone(good.brief), seconds }), [], String(seconds));
+  for (const seconds of [29, 91]) assert.ok(v.brief({ ...clone(good.brief), seconds }).some((r) => /brief\.seconds/.test(r)), String(seconds));
 });
 
 mutations('ledger', v.ledger, [
